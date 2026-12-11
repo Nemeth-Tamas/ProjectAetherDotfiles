@@ -1,0 +1,84 @@
+# Aether keyboard and desktop shortcuts
+
+[Back to README](../README.md) · [Hyprland configuration](../config/hypr/hyprland.lua) · [Waybar configuration](../config/waybar/config.jsonc)
+
+This reference describes the shortcuts actually defined by the Hyprland profile. **Super** is the Windows/logo key. KDE uses its own shortcuts; this document does not claim that the VM profile implements the same bindings.
+
+## Launch applications
+
+| Shortcut | Action |
+| --- | --- |
+| Super + Enter | Open Kitty terminal |
+| Super + D | Open Rofi application launcher |
+| Super + E | Open Thunar file manager |
+| Super + B | Open Firefox |
+
+## Windows and workspaces
+
+| Shortcut | Action |
+| --- | --- |
+| Super + Q | Close focused window |
+| Super + V | Toggle floating state of focused window |
+| Super + Tab | Cycle to next window |
+| Super + 1 through 9 | Focus workspace 1 through 9 |
+| Super + Shift + 1 through 9 | Move focused window to workspace 1 through 9 |
+
+Workspace bindings use physical number-row keycodes rather than character names, so they are intended to work regardless of the selected Hungarian, US, UK or German layout. Use the number row above the letters, not the numeric keypad.
+
+## Session and screenshots
+
+| Shortcut | Action |
+| --- | --- |
+| Super + L | Lock with Hyprlock |
+| Super + Shift + Q | Exit Hyprland session (save your work first) |
+| Print Screen | Select an area with Slurp; Grim captures it to the clipboard via wl-copy |
+
+The screenshot binding does not save a file automatically. Paste it into an application, or save the clipboard explicitly:
+
+```bash
+wl-paste --type image/png > screenshot.png
+```
+
+## Laptop function keys
+
+Use the relevant Fn combination if required by the laptop firmware.
+
+| Key event | Action |
+| --- | --- |
+| XF86AudioRaiseVolume | Increase volume by 5 percentage points, capped at 100% |
+| XF86AudioLowerVolume | Decrease volume by 5 percentage points |
+| XF86AudioMute | Toggle output mute |
+| XF86MonBrightnessUp | Increase brightness by 5 percentage points |
+| XF86MonBrightnessDown | Decrease brightness by 5 percentage points |
+
+Volume and brightness changes use SwayOSD for visual feedback.
+
+## Waybar mouse controls
+
+| Module | Interaction |
+| --- | --- |
+| Arch logo | Click to open Rofi |
+| Workspaces | Click to activate a workspace |
+| Clock | Click to toggle time/date; hover for full date |
+| CPU / RAM | Click to open Btop in Kitty |
+| Network | Click to open nmtui; hover for connection details |
+| Brightness | Scroll up/down to adjust |
+| Volume | Click to open Pavucontrol; scroll to adjust |
+| Battery | Hover for percentage and estimated time |
+| Power profile | Click to cycle available profiles; hover for current profile |
+| System tray | Application-specific menus |
+| Lock | Click to request session lock |
+
+## Inspect and customize
+
+Run from a terminal inside the graphical Hyprland session:
+
+```bash
+hyprctl binds
+hyprctl configerrors
+hyprctl reload
+```
+
+Edit the repository's `config/hypr/hyprland.lua` to change bindings, then deploy with the bootstrap. The installed file is normally `~/.config/hypr/hyprland.lua`. Local edits to managed files are backed up and may be replaced during deployment.
+
+There are currently no custom directional window-focus, window-resize, mouse-drag, workspace 10, or KDE bindings defined by Aether. Application-specific shortcuts remain controlled by the applications themselves.

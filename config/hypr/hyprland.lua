@@ -8,6 +8,7 @@ hl.config({
         ["col.active_border"] = "rgba(7aa2f7ff)",
         ["col.inactive_border"] = "rgba(414868ff)" },
     decoration = { rounding = 10 },
+    misc = { disable_splash_rendering = true, disable_hyprland_logo = true },
     input = { kb_layout = "@KEYBOARD@", touchpad = { natural_scroll = true, tap_to_click = true } },
 })
 hl.on("hyprland.start", function()

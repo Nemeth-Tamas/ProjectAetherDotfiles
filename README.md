@@ -1,43 +1,344 @@
 # Project Aether
 
-A reproducible Arch Linux engineering workstation with a Tokyo Night visual identity.
+**A reproducible Arch Linux engineering workstation, with a cohesive Tokyo Night visual identity.**
 
-## Install on an existing Arch base
+Project Aether separates the desktop, engineering applications, and ongoing updates into independent entrypoints. The primary target is a bare-metal Hyprland laptop. A KDE Plasma VM profile is included but has not yet been comprehensively tested.
 
-Run as your intended desktop user with sudo access. Back up your data first. The installer uses a full pacman upgrade, installs desktop packages, writes backed-up user configuration and enables SDDM. It never partitions disks or reboots. Existing SSH and Wi-Fi authentication settings are preserved.
+## Documentation
 
-```sh
+- **[Full keyboard shortcuts and Waybar controls](docs/keyboard-shortcuts.md)**
+- [Btrfs snapshots and recovery](docs/recovery.md)
+- [Hyprland configuration (Lua)](config/hypr/hyprland.lua)
+- [Package manifests](packages/)
+- [GitHub Actions](https://github.com/Nemeth-Tamas/ProjectAetherDotfiles/actions)
+
+## Features
+
+| Area | Implementation |
+| --- | --- |
+| Bare metal | Hyprland (Lua configuration), Waybar, Rofi, Hyprpaper, Hyprlock, Hypridle, SwayNC, SwayOSD |
+| Virtual machines | KDE Plasma; experimental, with desktop-specific polish deferred |
+| Appearance | Tokyo Night terminal, floating Waybar, Rofi and Qt palettes; complementary dark GTK theme, Papirus-Dark icons, Adwaita cursors |
+| Login | SDDM with optional custom Aether greeter |
+| Shell | Zsh, Starship, Kitty, modern CLI utilities |
+| Networking | NetworkManager, SSH, Wireshark, serial and router-lab tools |
+| Development | Git, compilers, Rustup, Python, Node.js, containers, Antigravity IDE (AUR) |
+| Credentials | GNOME Keyring / Secret Service, Seahorse, optional 1Password and CLI |
+| Laptop power | External-power stay-awake policy; automatic battery power-saver, brightness cap and idle suspend |
+| Recovery | Root-only Btrfs snapshots with matching EFI archives, when the expected layout is present |
+
+## Requirements and first installation
+
+Start from an existing, bootable Arch Linux system with a normal user, working Internet, sudo and Git. The bootstrap does **not** partition disks, install the base OS, create users, change SSH authentication, or reboot automatically. Use a fresh system or back up your existing configuration first. Review the repository before executing scripts.
+
+```bash
+sudo pacman -Syu --needed git
+mkdir -p ~/projects
+cd ~/projects
+git clone -b main https://github.com/Nemeth-Tamas/ProjectAetherDotfiles.git
+cd ProjectAetherDotfiles
+```
+
+Run the following commands from the repository directory as your intended desktop user, **not root**.
+
+### Bare-metal profile (English + Hungarian keyboard)
+
+```bash
 bash bootstrap.sh --bare-metal --locale en_US.UTF-8 --keyboard hu --dry-run
 bash bootstrap.sh --bare-metal --locale en_US.UTF-8 --keyboard hu --apply
-# VM profile (experimental; KDE theme not yet implemented)
+```
+
+### Virtual machine profile (English + US keyboard)
+
+```bash
+bash bootstrap.sh --vm --locale en_US.UTF-8 --keyboard us --dry-run
 bash bootstrap.sh --vm --locale en_US.UTF-8 --keyboard us --apply
 ```
 
-Without --apply the bootstrap only prints its plan. --non-interactive selects defaults, not automatic pacman confirmation. User config backups are placed in ~/.aether-backup.* and logs in ~/.local/state/aether. Run `bash tests/test-bootstrap.sh` for CLI checks.
+### Other language/layout combinations
 
-Hyprland config targets the current Lua API (0.57+). Initial shortcuts: Super+Enter terminal, Super+D launcher, Super+E files, Super+B browser, Super+Q close, Super+L lock, Super+Shift+Q logout. Physical number keys select workspaces.
+```bash
+bash bootstrap.sh --vm --locale hu_HU.UTF-8 --keyboard us --apply
+bash bootstrap.sh --bare-metal --locale en_GB.UTF-8 --keyboard gb --dry-run
+bash bootstrap.sh --non-interactive --dry-run
+bash bootstrap.sh
+bash bootstrap.sh --help
+```
 
-## Status
+Without `--apply`, bootstrap prints a plan and makes no changes. With no arguments and a terminal, it prompts for missing selections. It detects VMs automatically unless the target is specified explicitly. `--non-interactive` chooses defaults for missing values; it does not skip Pacman or sudo confirmation.
 
-- CLI planning and tests implemented.
-- Initial Hyprland and shared package deployment implemented; awaiting physical acceptance.
-- KDE VM packages included, full theme and guest integration deferred.
-- SSH provisioning, complete engineering tools, power/idle policy, recovery and advanced theme work remain pending.
+| Bootstrap option | Meaning |
+| --- | --- |
+| `--bare-metal` | Select Hyprland |
+| `--vm` | Select KDE Plasma |
+| `--locale LOCALE` | Select en_US.UTF-8, en_GB.UTF-8 or hu_HU.UTF-8 |
+| `--keyboard LAYOUT` | Select hu, us, gb or de independently of locale |
+| `--non-interactive` | Use defaults for missing values |
+| `--dry-run` | Print plan without prompting or modifying the host |
+| `--apply` | Apply selected configuration |
+| `--help`, `-h` | Display usage |
 
-Never commit credentials, private keys or Wi-Fi secrets.
+Conflicting profile flags and simultaneous `--apply --dry-run` are rejected. Default locale is English (US), keyboard is HU on bare metal and US on VM. All three supported locales are generated.
 
-## Application provisioning
+The installer performs a complete Pacman upgrade, installs packages, backs up managed files, configures the current user, enables services and sets graphical.target. Existing Wi-Fi credentials and SSH authentication are preserved. User config is copied from the repository, not symlinked. Re-run the installer to apply changes.
 
-`bash apps.sh --dry-run` lists the independent engineering package profile. `bash apps.sh --apply` installs the official packages, grants Wireshark capture and serial access, and offers reviewed AUR builds for 1Password, its CLI, and Antigravity IDE. Use `--no-aur` for official packages only. No DHCP/TFTP, container or other network services are automatically started. Existing installed AUR packages are skipped; updates need separate review. Vendor IDE download fallback: https://antigravity.google/download/linux .
+After reviewing successful output, save your work and reboot:
 
-## Laptop power and recovery
+```bash
+sudo reboot
+```
 
-Bare-metal bootstrap installs automatic power-source policy (balanced on external power, power-saver on battery), battery-only idle suspend after 10 minutes, and battery-only idle locking after 5 minutes. Lid close suspends on battery and is ignored on external power or dock. Manual suspend remains available; desktop idle inhibitors are respected. Waybar can cycle power profiles until the next power-source transition. Btrfs root/EFI snapshots are enabled only on the matching Aether layout; see [recovery](docs/recovery.md). GTK/Qt dark theming is deployed for Hyprland; KDE is deferred.
+## Application installer
 
-## Updates and keyring
+The independent application installer does not change the desktop configuration.
 
-- `bash update.sh --system`: full official Arch update (default).
-- `bash update.sh --desktop`: fast-forward main and reapply the saved profile.
-- `bash update.sh --apps`: fast-forward main, install official app updates and review AUR recipes for updates. No unattended third-party builds.
+```bash
+bash apps.sh --dry-run
+bash apps.sh --apply
+bash apps.sh --apply --no-aur
+bash apps.sh --apply --refresh-aur
+bash apps.sh --help
+```
 
-Hyprland includes GNOME Keyring and libsecret. SDDM's existing PAM hooks handle unlock at password login; no PAM overrides or plaintext passwords are installed. Seahorse is available for inspection. Antigravity IDE can explicitly select `"password-store": "gnome-libsecret"` in its Runtime Arguments. Do not select basic storage. Battery entry caps backlight at 40% if higher; a manually adjusted brightness is not overwritten on AC reconnect. Qt palettes are explicitly Tokyo Night; GTK uses a matching dark base and Papirus-Dark icons. Runtime testing remains required.
+| Application option | Meaning |
+| --- | --- |
+| `--dry-run` (or no arguments) | List packages without installing |
+| `--apply` | Install official packages and offer reviewed AUR builds |
+| `--no-aur` | Skip all AUR packages |
+| `--refresh-aur` | Include already-installed AUR packages in the review/build process |
+| `--help`, `-h` | Display usage |
+
+See [official packages](packages/apps.txt) and [AUR packages](packages/apps-aur.txt) for the actual lists. The AUR recipes are displayed for manual approval. No unattended AUR builds. An already-installed AUR package is skipped unless refresh is requested. Some recipes may require additional review of patches, source URLs, signing keys or dependencies. The installer reports failures and can be re-run.
+
+Antigravity fallback: [official Linux download](https://antigravity.google/download/linux). The AUR package is community-maintained. 1Password's signing fingerprint is checked before importing its desktop package signing key.
+
+Wireshark capture and serial group membership are granted by the application installer. Log out and back in (including SSH sessions) before using new groups. Do not run Wireshark as root. No DHCP/TFTP or container services are automatically started.
+
+```bash
+id
+wireshark --version
+dumpcap -D
+adb version
+op --version
+docker --version
+```
+
+Docker can be started explicitly when needed:
+
+```bash
+sudo systemctl start docker
+sudo docker info
+sudo systemctl stop docker
+```
+
+## Update and maintenance commands
+
+From the repository directory:
+
+```bash
+git pull --ff-only origin main
+./update.sh --system
+./update.sh --desktop
+./update.sh --apps
+./update.sh --help
+```
+
+| Command | Behavior |
+| --- | --- |
+| `./update.sh` | Same as --system |
+| `./update.sh --system` | Full official Arch upgrade via sudo pacman -Syu |
+| `./update.sh --desktop` | Fast-forward main, read saved profile and reapply bootstrap (includes full Pacman upgrade) |
+| `./update.sh --apps` | Fast-forward main, install official app updates and review AUR updates |
+| `./update.sh --help` | Show available commands |
+
+The updater accepts one mode at a time. Review upstream changes before deployment; never use partial Arch upgrades. If Git has conflicting local changes, resolve them before proceeding. After kernel upgrades, reboot at a convenient time. Desktop startup configuration and service changes may require logout/login or reboot.
+
+## Desktop, shortcuts and wallpaper
+
+See the [complete keyboard shortcuts and Waybar reference](docs/keyboard-shortcuts.md).
+
+The bare-metal profile deploys Hyprland Lua configuration (targeting 0.57+). It does not use a legacy hyprland.conf. Hyprland's random splash text and built-in logo are disabled; animations are unchanged.
+
+To set a personal wallpaper, first obtain an image you are allowed to use:
+
+```bash
+bash scripts/set-wallpaper.sh ~/Pictures/Wallpapers/tokyo-rain.jpg
+```
+
+The script saves a local PNG, persists your selection across bootstrap runs and updates the staged SDDM background when present. Log out and back in to reload it. Third-party photos are intentionally not bundled.
+
+### Login screen
+
+The bare-metal installer stages the Aether SDDM theme without enabling it. From Kitty on the graphical desktop, preview it:
+
+```bash
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/aether
+```
+
+Close the preview before enabling. Verify session selector, fields and controls. Test-mode does not validate real authentication or power actions.
+
+```bash
+bash scripts/install-greeter.sh --stage
+bash scripts/install-greeter.sh --enable
+```
+
+Log out and log back in after enabling. To remove the Aether theme override if needed, use SSH or a TTY:
+
+```bash
+bash scripts/install-greeter.sh --disable
+```
+
+Then reboot, or restart SDDM only after saving all graphical work. Restarting SDDM terminates graphical sessions. None of the greeter scripts restart SDDM automatically.
+
+### Desktop diagnostics
+
+Run inside Hyprland (not a plain SSH shell):
+
+```bash
+hyprctl configerrors
+hyprctl binds
+hyprctl reload
+rofi -no-config -show drun
+```
+
+## Keyring and Antigravity
+
+GNOME Keyring, libsecret and Seahorse are installed by the Hyprland profile. SDDM's existing PAM setup is expected to unlock the login keyring on password login; Aether does not overwrite PAM configuration. Check from the installed system:
+
+```bash
+grep pam_gnome_keyring /etc/pam.d/sddm
+```
+
+Check from a graphical terminal:
+
+```bash
+busctl --user status org.freedesktop.secrets
+gnome-keyring-daemon --start --components=secrets
+seahorse
+```
+
+If Antigravity cannot detect the keyring, fully quit the application and set its Runtime Arguments (`Preferences: Configure Runtime Arguments`) to include:
+
+```json
+{
+  "password-store": "gnome-libsecret"
+}
+```
+
+Merge that property into any existing JSON rather than discarding other settings. Restart the IDE. If the keyring is still locked or missing, inspect it using Seahorse. Never use the plaintext basic password-store fallback.
+
+## Laptop power policy
+
+| Behavior | External power recognized by UPower | Battery |
+| --- | --- | --- |
+| Default power profile | balanced | power-saver |
+| Automatic brightness cap on transition | Restore previous value if unchanged | 40% if previously higher |
+| Idle lock | None | 5 minutes |
+| Idle display off | None | 5 minutes 30 seconds |
+| Idle suspend | None | 10 minutes |
+| Lid close | Ignore | Suspend |
+| Manual suspend | Available | Available |
+
+The system checks the power source approximately every 15 seconds. USB-C power is handled as external power if detected by the firmware/UPower. Docked lid close is ignored. Desktop idle inhibitors are respected by Hypridle; the policy is not a blanket prohibition on manual suspend or emergency battery shutdown. Power and display behavior still need physical testing, particularly unplugging while already idle and suspend/resume.
+
+```bash
+powerprofilesctl list
+powerprofilesctl get
+powerprofilesctl set power-saver
+powerprofilesctl set balanced
+# Only if listed as available:
+powerprofilesctl set performance
+brightnessctl
+busctl --system get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery
+systemctl status aether-power.timer --no-pager
+journalctl -u aether-power.service -b --no-pager
+systemctl --user status aether-idle-suspend.service --no-pager
+```
+
+Manual profile selection persists until the next power-source transition. The manual brightness value is preserved on AC reconnect if you changed it after the automatic cap.
+
+## Snapshots and recovery
+
+Snapshot provisioning is enabled only on the matching Btrfs layout: root subvolume @, /.snapshots mounted from @snapshots and a FAT EFI partition mounted at /boot. It is not enabled on arbitrary filesystems or the VM profile.
+
+| Type | Retention |
+| --- | --- |
+| Daily | 7 |
+| Before Pacman transactions | 5 |
+| Manual | Until manually removed |
+
+```bash
+sudo aether-snapshot manual
+sudo ls -lh /.snapshots
+systemctl list-timers aether-snapshot.timer
+journalctl -u aether-snapshot.service --no-pager
+sudo btrfs filesystem usage /
+```
+
+A snapshot contains a read-only root subvolume and matching EFI archive. Home, logs, cache and swap are excluded. Snapshot failure does not abort Pacman. Snapshots are not a substitute for off-device backups. Use the [recovery guide](docs/recovery.md) before attempting restoration from a live USB. Automatic rollback, bootable snapshot menu entries and physical restore testing are not implemented.
+
+## SSH and machine-specific settings
+
+Aether preserves existing SSH and network settings; the bootstrap does not currently enforce the displayed 20-attempt SSH preference on fresh installations. For an existing SSH server, inspect the effective settings:
+
+```bash
+sudo sshd -T | grep -E '^(maxauthtries|passwordauthentication|permitrootlogin) '
+sudo systemctl status sshd --no-pager
+ip -br addr
+nmcli device status
+```
+
+The intended trusted-LAN configuration is password SSH, MaxAuthTries 20, and no root login. Use strong unique passwords and restrict access to trusted networks; do not expose password SSH to the Internet. Host-specific settings and secrets belong outside this public repository.
+
+## Tests and troubleshooting
+
+```bash
+bash tests/test-bootstrap.sh
+bash -n bootstrap.sh
+bash -n apps.sh
+bash -n update.sh
+bash -n scripts/install.sh
+python3 -m json.tool config/waybar/config.jsonc >/dev/null
+systemctl --failed
+journalctl -b -p err --no-pager
+```
+
+CI runs shell syntax checks, Waybar JSON parsing and the bootstrap CLI regression tests. These do not replace graphical runtime, power, VM or recovery testing.
+
+| Location | Purpose |
+| --- | --- |
+| ~/.local/state/aether/profile | Saved profile, locale and keyboard |
+| ~/.local/state/aether/install-*.log | Desktop installation logs |
+| ~/.local/state/aether/apps-*.log | Application installation logs |
+| ~/.aether-backup.* | Previous managed configuration files |
+| ~/.config/ | Deployed desktop configuration |
+| ~/.config/aether/wallpaper-custom.png | User-selected wallpaper |
+| /.snapshots/ | Root snapshots and EFI archives (root-only) |
+
+Never publish logs containing private machine details or authentication secrets. Backups may contain sensitive system configuration; keep them private.
+
+## Repository layout
+
+```text
+bootstrap.sh          Desktop profile and configuration entrypoint
+apps.sh               Independent application provisioning
+update.sh             Maintenance entrypoint
+packages/             Shared, Hyprland, KDE, apps and AUR manifests
+config/               Desktop themes, shell, keybindings and session settings
+scripts/              Install engine, greeter, wallpaper and system provisioning
+system/               Power policy, systemd services/timers and snapshot hook
+tests/                CLI regression tests
+docs/                 Keyboard shortcuts and recovery guide
+.github/workflows/    CI
+```
+
+## Project status
+
+- Physical Arch base and first Hyprland desktop: working on Aether.
+- Rofi, hardware feedback and initial greeter rendering: physically verified.
+- Expanded Waybar, laptop power, snapshots and keyring integration: implemented; complete runtime acceptance pending.
+- KDE VM profile: package-level implementation; theme, keyring, guest integration and snapshot-based acceptance pending.
+- Full router-lab profiles, isolated DHCP/TFTP workflows and recovery tooling: planned.
+- SSH provisioning for new installations: pending.
+
+This is a work in progress, not a fully validated distribution. Never commit credentials, private keys, Wi-Fi secrets, or private snapshot archives.
