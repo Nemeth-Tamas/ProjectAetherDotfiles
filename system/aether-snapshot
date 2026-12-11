@@ -9,6 +9,10 @@ case "$kind" in daily|pre-pacman|manual) ;; *) echo 'Usage: aether-snapshot [dai
 [[ $(findmnt -n -o FSTYPE --mountpoint /boot) == vfat ]] || { echo 'Missing EFI mount'; exit 1; }
 exec 9>/run/lock/aether-snapshot.lock
 flock -w 60 9
+if [[ "$kind" == daily && -e /var/lib/pacman/db.lck ]]; then
+    echo "Package transaction active; skipping daily snapshot."
+    exit 0
+fi
 chmod 700 /.snapshots
 dir="/.snapshots/$(date -u +%Y%m%dT%H%M%S%N)-$kind"
 mkdir "$dir"

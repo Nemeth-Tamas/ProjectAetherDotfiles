@@ -2,13 +2,14 @@
 set -euo pipefail
 umask 077
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-apply=0; aur=1; dry=0
-usage() { printf '%s\n' 'Usage: bash apps.sh [--apply|--dry-run] [--no-aur]' 'Default: print package plan. --apply: install; AUR recipes require manual review.'; }
+apply=0; aur=1; dry=0; refresh=0
+usage() { printf '%s\n' 'Usage: bash apps.sh [--apply|--dry-run] [--no-aur] [--refresh-aur]' 'Default: print package plan. --apply: install; AUR recipes require manual review.'; }
 while (( $# )); do
     case "$1" in
         --apply) apply=1 ;;
         --dry-run) dry=1 ;;
         --no-aur) aur=0 ;;
+        --refresh-aur) refresh=1 ;;
         --help|-h) usage; exit 0 ;;
         *) usage >&2; exit 2 ;;
     esac
@@ -39,7 +40,7 @@ if (( aur )); then
     trap 'rm -rf -- "$work"' EXIT
     failed=()
     for pkg in "${aur_packages[@]}"; do
-        if pacman -Q "$pkg" >/dev/null 2>&1; then echo "$pkg already installed; skipping"; continue; fi
+        if (( ! refresh )) && pacman -Q "$pkg" >/dev/null 2>&1; then echo "$pkg already installed; skipping"; continue; fi
         if ! git clone -- "https://aur.archlinux.org/$pkg.git" "$work/$pkg"; then failed+=("$pkg"); continue; fi
         (
             cd "$work/$pkg"

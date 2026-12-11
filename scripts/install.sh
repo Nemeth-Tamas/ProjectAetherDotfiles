@@ -79,8 +79,11 @@ if [[ "$profile" == bare-metal ]]; then
     deploy "$repo/config/aether/aether-idle-suspend.service" "$config_home/systemd/user/aether-idle-suspend.service" systemd/user/aether-idle-suspend.service
     deploy "$repo/config/gtk-3.0/settings.ini" "$config_home/gtk-3.0/settings.ini" gtk-3.0/settings.ini
     deploy "$repo/config/gtk-4.0/settings.ini" "$config_home/gtk-4.0/settings.ini" gtk-4.0/settings.ini
-    deploy "$repo/config/qt5ct/qt5ct.conf" "$config_home/qt5ct/qt5ct.conf" qt5ct/qt5ct.conf
-    deploy "$repo/config/qt6ct/qt6ct.conf" "$config_home/qt6ct/qt6ct.conf" qt6ct/qt6ct.conf
+    for qtver in 5 6; do
+        deploy "$repo/config/qt${qtver}ct/tokyo-night.conf" "$config_home/qt${qtver}ct/colors/tokyo-night.conf" "qt${qtver}ct/colors/tokyo-night.conf"
+        sed "s|@COLOR_SCHEME@|$config_home/qt${qtver}ct/colors/tokyo-night.conf|g" "$repo/config/qt${qtver}ct/qt${qtver}ct.conf" > "$tmp/qt${qtver}ct.conf"
+        deploy "$tmp/qt${qtver}ct.conf" "$config_home/qt${qtver}ct/qt${qtver}ct.conf" "qt${qtver}ct/qt${qtver}ct.conf"
+    done
     bash "$repo/scripts/install-greeter.sh" --stage
     bash "$repo/scripts/install-system.sh"
     rm -rf "$tmp"

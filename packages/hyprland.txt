@@ -24,3 +24,6 @@ gsettings-desktop-schemas
 qt5ct
 qt6ct
 btrfs-progs
+gnome-keyring
+libsecret
+seahorse

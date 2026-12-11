@@ -11,6 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Syntax check
-        run: bash -n bootstrap.sh tests/test-bootstrap.sh
+        run: |
+          for f in bootstrap.sh apps.sh update.sh scripts/*.sh tests/*.sh system/aether-power system/aether-snapshot config/aether/idle-suspend.sh; do
+            bash -n "$f" || exit 1
+          done
+          python3 -m json.tool config/waybar/config.jsonc >/dev/null
       - name: CLI regression tests
         run: bash tests/test-bootstrap.sh

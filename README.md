@@ -33,3 +33,11 @@ Never commit credentials, private keys or Wi-Fi secrets.
 ## Laptop power and recovery
 
 Bare-metal bootstrap installs automatic power-source policy (balanced on external power, power-saver on battery), battery-only idle suspend after 10 minutes, and battery-only idle locking after 5 minutes. Lid close suspends on battery and is ignored on external power or dock. Manual suspend remains available; desktop idle inhibitors are respected. Waybar can cycle power profiles until the next power-source transition. Btrfs root/EFI snapshots are enabled only on the matching Aether layout; see [recovery](docs/recovery.md). GTK/Qt dark theming is deployed for Hyprland; KDE is deferred.
+
+## Updates and keyring
+
+- `bash update.sh --system`: full official Arch update (default).
+- `bash update.sh --desktop`: fast-forward main and reapply the saved profile.
+- `bash update.sh --apps`: fast-forward main, install official app updates and review AUR recipes for updates. No unattended third-party builds.
+
+Hyprland includes GNOME Keyring and libsecret. SDDM's existing PAM hooks handle unlock at password login; no PAM overrides or plaintext passwords are installed. Seahorse is available for inspection. Antigravity IDE can explicitly select `"password-store": "gnome-libsecret"` in its Runtime Arguments. Do not select basic storage. Battery entry caps backlight at 40% if higher; a manually adjusted brightness is not overwritten on AC reconnect. Qt palettes are explicitly Tokyo Night; GTK uses a matching dark base and Papirus-Dark icons. Runtime testing remains required.

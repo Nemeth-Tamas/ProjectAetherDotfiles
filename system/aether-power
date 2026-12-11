@@ -9,5 +9,26 @@ case "$source" in
 esac
 [[ ! -f "$state" || $(cat "$state") != "$mode" ]] || exit 0
 powerprofilesctl set "$desired"
+# Cap brightness on entering battery mode; restore if user has not changed it.
+brightness_state=/run/aether-power-brightness
+if current=$(brightnessctl -c backlight get 2>/dev/null) &&
+   max=$(brightnessctl -c backlight max 2>/dev/null) &&
+   [[ "$current" =~ ^[0-9]+$ && "$max" =~ ^[1-9][0-9]*$ ]]; then
+    if [[ "$mode" == battery ]]; then
+        rm -f "$brightness_state"
+        if (( current * 100 > max * 40 )); then
+            if brightnessctl -c backlight set 40% >/dev/null 2>&1 &&
+               capped=$(brightnessctl -c backlight get 2>/dev/null); then
+                printf '%s %s\n' "$current" "$capped" > "$brightness_state"
+            fi
+        fi
+    elif [[ -f "$brightness_state" ]]; then
+        read -r original capped < "$brightness_state" || true
+        if [[ "$current" == "${capped:-}" && "${original:-}" =~ ^[0-9]+$ ]]; then
+            brightnessctl -c backlight set "$original" >/dev/null 2>&1 || true
+        fi
+        rm -f "$brightness_state"
+    fi
+fi
 printf '%s\n' "$mode" > "$state"
 echo "Aether: $mode -> $desired"
