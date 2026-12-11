@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=Aether
+Description=Tokyo Night login
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+QtVersion=6
+Theme-Id=aether

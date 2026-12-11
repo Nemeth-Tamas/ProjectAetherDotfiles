@@ -62,13 +62,19 @@ if [[ "$profile" == bare-metal ]]; then
     deploy "$tmp/hyprland.lua" "$config_home/hypr/hyprland.lua" hypr/hyprland.lua
     deploy "$repo/config/hypr/hyprlock.conf" "$config_home/hypr/hyprlock.conf" hypr/hyprlock.conf
     rsvg-convert "$repo/config/wallpaper.svg" -o "$tmp/wallpaper.png"
-    deploy "$tmp/wallpaper.png" "$config_home/aether/wallpaper.png" aether/wallpaper.png
+    if [[ -f "$config_home/aether/wallpaper-custom.png" ]]; then
+        deploy "$config_home/aether/wallpaper-custom.png" "$config_home/aether/wallpaper.png" aether/wallpaper.png
+    else
+        deploy "$tmp/wallpaper.png" "$config_home/aether/wallpaper.png" aether/wallpaper.png
+    fi
     # Hyprpaper expands ~; use a quoted absolute path for non-default XDG_CONFIG_HOME.
     printf 'wallpaper {\n    monitor =\n    path = %s\n    fit_mode = cover\n}\n' "$config_home/aether/wallpaper.png" > "$tmp/hyprpaper.conf"
     deploy "$tmp/hyprpaper.conf" "$config_home/hypr/hyprpaper.conf" hypr/hyprpaper.conf
     deploy "$repo/config/waybar/config.jsonc" "$config_home/waybar/config.jsonc" waybar/config.jsonc
     deploy "$repo/config/waybar/style.css" "$config_home/waybar/style.css" waybar/style.css
     deploy "$repo/config/rofi/config.rasi" "$config_home/rofi/config.rasi" rofi/config.rasi
+    deploy "$repo/config/swayosd/style.css" "$config_home/swayosd/style.css" swayosd/style.css
+    bash "$repo/scripts/install-greeter.sh" --stage
     rm -rf "$tmp"
 else
     echo 'KDE installed; Plasma theme and keyboard session validation deferred.'

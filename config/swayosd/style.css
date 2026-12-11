@@ -1,0 +1,4 @@
+window#osd { background: #1a1b26; color: #c0caf5; border: 1px solid #7aa2f7; border-radius: 16px; padding: 12px; }
+window#osd image, window#osd label { color: #c0caf5; }
+window#osd trough { background: #414868; border-radius: 10px; min-height: 8px; }
+window#osd progress { background: #7aa2f7; border-radius: 10px; min-height: 8px; }

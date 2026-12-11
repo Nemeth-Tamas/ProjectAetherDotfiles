@@ -12,3 +12,6 @@ grim
 slurp
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
+swayosd
+imagemagick
+qt6-declarative
