@@ -56,9 +56,20 @@ local function cycle_layout()
             break
         end
     end
-    local selector = ws.special and tostring(ws.name) or "name:" .. tostring(ws.name)
+    -- Numbered workspaces must be addressed by ID, not name:<number>.
+    local selector = ws.addressable_name or ws.config_name
+    if ws.id and ws.id > 0 and not ws.special then
+        selector = tostring(ws.id)
+    elseif not selector then
+        selector = ws.special and tostring(ws.name) or "name:" .. tostring(ws.name)
+    end
     hl.workspace_rule({ workspace = selector, layout = next_layout })
-    hl.notification.create({ text = "Layout: " .. next_layout, timeout = 1800 })
+    local current = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if current and current.tiled_layout == next_layout then
+        hl.notification.create({ text = "Layout: " .. next_layout, timeout = 1800 })
+    else
+        hl.notification.create({ text = "Requested layout: " .. next_layout .. " (not yet confirmed)", timeout = 1800 })
+    end
 end
 hl.bind("SUPER + T", cycle_layout)
 hl.bind("SUPER + SHIFT + T", function()
