@@ -20,7 +20,8 @@ This reference describes the shortcuts actually defined by the Hyprland profile.
 | Super + Q | Close focused window |
 | Super + V | Toggle floating state of focused window |
 | Super + F | Toggle true fullscreen for focused window (hide Waybar; press again to restore) |
-| Super + Tab | Cycle to next window |
+| Super + Tab | Cycle to next window (including Monocle) |
+| Super + Shift + Tab | Cycle to previous window (including Monocle) |
 | Super + T | Cycle the current workspace layout: Dwindle, Master, Scrolling, Monocle |
 | Super + Shift + T | Layout-specific: toggle split in Dwindle, cycle orientation in Master, cycle focused column width in Scrolling (no action in Monocle) |
 | Super + Arrow keys | Focus the neighboring window |
@@ -42,7 +43,7 @@ Workspace bindings use physical number-row keycodes rather than character names,
 - Dwindle: the existing recursive tiling layout.
 - Master: centered main pane (34% width) and side stacks; with three tiled windows this is intended to give approximately equal columns. With fewer windows, the standard fallback applies.
 - Scrolling: new columns default to about one-third of the screen width, with additional columns scrolling off-screen.
-- Monocle: focus one window at a time; other windows remain accessible.
+- Monocle: focus one window at a time; use Super + Tab and Super + Shift + Tab to bring the next or previous tiled window to the front.
 
 Layouts are selected per workspace for the current session; persistence across reloads or restarts is not provided. Exact geometry depends on the window count, available space and application constraints.
 
