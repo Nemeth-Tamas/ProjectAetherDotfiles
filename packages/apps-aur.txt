@@ -1,0 +1,4 @@
+# Vendor-maintained AUR instructions for 1Password; IDE package is community-maintained.
+1password
+1password-cli
+antigravity-ide

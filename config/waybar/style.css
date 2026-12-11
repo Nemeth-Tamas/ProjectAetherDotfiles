@@ -1,5 +1,5 @@
 * { font-family: "JetBrainsMono Nerd Font", monospace; font-size: 12px; }
-window#waybar { background: #1a1b26; color: #c0caf5; border-radius: 10px; }
+window#waybar { background-color: rgba(26, 27, 38, 0.96); color: #c0caf5; border-radius: 10px; }
 #custom-aether { color: #7aa2f7; font-weight: bold; padding: 0 12px; }
 #workspaces button { color: #a9b1d6; padding: 0 8px; border-radius: 6px; }
 #workspaces button.active { background: #7aa2f7; color: #1a1b26; }

@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 Rectangle {
@@ -76,6 +76,48 @@ Rectangle {
                 model: sessionModel
                 textRole: "name"
                 currentIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+                Layout.preferredHeight: 44
+                leftPadding: 12
+                rightPadding: 36
+                contentItem: Text {
+                    text: sessions.displayText
+                    color: "#c0caf5"
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: "#24283b"
+                    border.color: sessions.activeFocus ? "#7aa2f7" : "#414868"
+                }
+                indicator: Text {
+                    x: sessions.width - width - 12
+                    y: (sessions.height - height) / 2
+                    text: "v"
+                    color: "#7aa2f7"
+                }
+                delegate: ItemDelegate {
+                    required property int index
+                    required property string name
+                    width: sessions.width
+                    height: 40
+                    highlighted: sessions.highlightedIndex === index
+                    contentItem: Text { text: name; color: "#c0caf5"; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                    background: Rectangle { color: highlighted ? "#33467c" : "#24283b"; radius: 5 }
+                }
+                popup: Popup {
+                    y: sessions.height + 4
+                    width: sessions.width
+                    implicitHeight: Math.min(contentItem.implicitHeight + 8, 240)
+                    padding: 4
+                    contentItem: ListView {
+                        clip: true
+                        implicitHeight: contentHeight
+                        model: sessions.popup.visible ? sessions.delegateModel : null
+                        currentIndex: sessions.highlightedIndex
+                    }
+                    background: Rectangle { color: "#1a1b26"; radius: 8; border.color: "#414868" }
+                }
             }
             Button {
                 id: loginButton
@@ -90,13 +132,29 @@ Rectangle {
             Text { Layout.fillWidth: true; text: root.errorMessage; color: "#f7768e"; wrapMode: Text.Wrap; visible: text.length > 0 }
         }
     }
+    component PowerButton: Button {
+        id: powerButton
+        implicitWidth: 112
+        implicitHeight: 40
+        contentItem: Text {
+            text: powerButton.text
+            color: powerButton.enabled ? "#c0caf5" : "#565f89"
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle {
+            radius: 8
+            color: powerButton.down ? "#33467c" : powerButton.hovered ? "#414868" : "#ed24283b"
+            border.color: powerButton.enabled ? "#7aa2f7" : "#414868"
+        }
+    }
     Row {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         anchors.margins: 32
         spacing: 10
-        Button { text: "Restart"; enabled: sddm.canReboot; onClicked: sddm.reboot() }
-        Button { text: "Power off"; enabled: sddm.canPowerOff; onClicked: sddm.powerOff() }
+        PowerButton { text: "Restart"; enabled: sddm.canReboot; onClicked: sddm.reboot() }
+        PowerButton { text: "Power off"; enabled: sddm.canPowerOff; onClicked: sddm.powerOff() }
     }
     Connections {
         target: sddm

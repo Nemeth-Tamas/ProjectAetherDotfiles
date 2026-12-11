@@ -25,3 +25,7 @@ Hyprland config targets the current Lua API (0.57+). Initial shortcuts: Super+En
 - SSH provisioning, complete engineering tools, power/idle policy, recovery and advanced theme work remain pending.
 
 Never commit credentials, private keys or Wi-Fi secrets.
+
+## Application provisioning
+
+`bash apps.sh --dry-run` lists the independent engineering package profile. `bash apps.sh --apply` installs the official packages, grants Wireshark capture and serial access, and offers reviewed AUR builds for 1Password, its CLI, and Antigravity IDE. Use `--no-aur` for official packages only. No DHCP/TFTP, container or other network services are automatically started. Existing installed AUR packages are skipped; updates need separate review. Vendor IDE download fallback: https://antigravity.google/download/linux .
