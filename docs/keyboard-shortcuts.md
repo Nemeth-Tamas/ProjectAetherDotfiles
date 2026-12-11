@@ -19,6 +19,7 @@ This reference describes the shortcuts actually defined by the Hyprland profile.
 | --- | --- |
 | Super + Q | Close focused window |
 | Super + V | Toggle floating state of focused window |
+| Super + F | Toggle true fullscreen for focused window (hide Waybar; press again to restore) |
 | Super + Tab | Cycle to next window |
 | Super + 1 through 9 | Focus workspace 1 through 9 |
 | Super + Shift + 1 through 9 | Move focused window to workspace 1 through 9 |
