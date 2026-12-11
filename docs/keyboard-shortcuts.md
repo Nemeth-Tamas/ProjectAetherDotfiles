@@ -21,6 +21,8 @@ This reference describes the shortcuts actually defined by the Hyprland profile.
 | Super + V | Toggle floating state of focused window |
 | Super + F | Toggle true fullscreen for focused window (hide Waybar; press again to restore) |
 | Super + Tab | Cycle to next window |
+| Super + T | Cycle the current workspace layout: Dwindle, Master, Scrolling, Monocle |
+| Super + Shift + T | Layout-specific: toggle split in Dwindle, cycle orientation in Master, cycle focused column width in Scrolling (no action in Monocle) |
 | Super + Arrow keys | Focus the neighboring window |
 | Super + Shift + Arrow keys | Swap focused window with its neighbor in that direction |
 | Super + Ctrl + Left / Right | Reduce / increase focused window width by 40 pixels per step |
@@ -34,6 +36,19 @@ This reference describes the shortcuts actually defined by the Hyprland profile.
 Hold the resize shortcut to repeat it. Tiled resizing and movement depend on the layout and available space; directional focus or movement may cross monitors at an edge. Swap exchanges positions, while move can rearrange the layout. Use Super + V first if you prefer freely moving a floating window.
 
 Workspace bindings use physical number-row keycodes rather than character names, so they are intended to work regardless of the selected Hungarian, US, UK or German layout. Use the number row above the letters, not the numeric keypad.
+
+## Layout styles
+
+- Dwindle: the existing recursive tiling layout.
+- Master: centered main pane (34% width) and side stacks; with three tiled windows this is intended to give approximately equal columns. With fewer windows, the standard fallback applies.
+- Scrolling: new columns default to about one-third of the screen width, with additional columns scrolling off-screen.
+- Monocle: focus one window at a time; other windows remain accessible.
+
+Layouts are selected per workspace for the current session; persistence across reloads or restarts is not provided. Exact geometry depends on the window count, available space and application constraints.
+
+## Kitty transparency
+
+Kitty defaults to 68% background opacity, with fully opaque text. In a newly opened Kitty window, use Ctrl + Shift + A followed by M to increase opacity, or Ctrl + Shift + A followed by L to decrease opacity (Kitty's built-in shortcuts). Existing windows must be reopened once to enable dynamic opacity.
 
 ## Session and screenshots
 

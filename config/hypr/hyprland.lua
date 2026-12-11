@@ -8,6 +8,8 @@ hl.config({
         ["col.active_border"] = "rgba(7aa2f7ff)",
         ["col.inactive_border"] = "rgba(414868ff)" },
     decoration = { rounding = 10 },
+    master = { orientation = "center", mfact = 0.34 },
+    scrolling = { column_width = 0.333, focus_fit_method = 1 },
     misc = { disable_splash_rendering = true, disable_hyprland_logo = true },
     input = { kb_layout = "@KEYBOARD@", touchpad = { natural_scroll = true, tap_to_click = true } },
 })
@@ -42,6 +44,35 @@ hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume 
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"))
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("swayosd-client --brightness +5"), { repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness -5"), { repeating = true })
+-- Cycle the current workspace layout (Hyprland 0.57+ workspace rules).
+local layouts = { "dwindle", "master", "scrolling", "monocle" }
+local function cycle_layout()
+    local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if not ws then return end
+    local next_layout = layouts[1]
+    for i, layout in ipairs(layouts) do
+        if layout == ws.tiled_layout then
+            next_layout = layouts[i % #layouts + 1]
+            break
+        end
+    end
+    local selector = ws.special and tostring(ws.name) or "name:" .. tostring(ws.name)
+    hl.workspace_rule({ workspace = selector, layout = next_layout })
+    hl.notification.create({ text = "Layout: " .. next_layout, timeout = 1800 })
+end
+hl.bind("SUPER + T", cycle_layout)
+hl.bind("SUPER + SHIFT + T", function()
+    local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if not ws then return end
+    if ws.tiled_layout == "dwindle" then
+        hl.dispatch(hl.dsp.layout("togglesplit"))
+    elseif ws.tiled_layout == "master" then
+        hl.dispatch(hl.dsp.layout("orientationcycle center left top right bottom"))
+    elseif ws.tiled_layout == "scrolling" then
+        hl.dispatch(hl.dsp.layout("colresize +conf"))
+    end
+end)
+
 -- Directional pane manipulation.
 local pane_directions = {
     { key = "Left", direction = "left", x = -40, y = 0 },
