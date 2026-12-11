@@ -42,6 +42,22 @@ hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume 
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"))
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("swayosd-client --brightness +5"), { repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness -5"), { repeating = true })
+-- Directional pane manipulation.
+local pane_directions = {
+    { key = "Left", direction = "left", x = -40, y = 0 },
+    { key = "Right", direction = "right", x = 40, y = 0 },
+    { key = "Up", direction = "up", x = 0, y = -40 },
+    { key = "Down", direction = "down", x = 0, y = 40 },
+}
+for _, pane in ipairs(pane_directions) do
+    hl.bind("SUPER + " .. pane.key, hl.dsp.focus({ direction = pane.direction }))
+    hl.bind("SUPER + SHIFT + " .. pane.key, hl.dsp.window.swap({ direction = pane.direction }))
+    hl.bind("SUPER + CTRL + " .. pane.key, hl.dsp.window.resize({ x = pane.x, y = pane.y, relative = true }), { repeating = true })
+    hl.bind("SUPER + ALT + " .. pane.key, hl.dsp.window.move({ direction = pane.direction }))
+end
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
 -- Physical number keys avoid the Hungarian keyboard's shifted symbols.
 for i = 1, 9 do
     local key = "code:" .. tostring(i + 9)

@@ -21,8 +21,17 @@ This reference describes the shortcuts actually defined by the Hyprland profile.
 | Super + V | Toggle floating state of focused window |
 | Super + F | Toggle true fullscreen for focused window (hide Waybar; press again to restore) |
 | Super + Tab | Cycle to next window |
+| Super + Arrow keys | Focus the neighboring window |
+| Super + Shift + Arrow keys | Swap focused window with its neighbor in that direction |
+| Super + Ctrl + Left / Right | Reduce / increase focused window width by 40 pixels per step |
+| Super + Ctrl + Up / Down | Reduce / increase focused window height by 40 pixels per step |
+| Super + Alt + Arrow keys | Move focused window in that direction using layout-aware movement |
+| Super + left mouse drag | Move window interactively |
+| Super + right mouse drag | Resize window interactively |
 | Super + 1 through 9 | Focus workspace 1 through 9 |
 | Super + Shift + 1 through 9 | Move focused window to workspace 1 through 9 |
+
+Hold the resize shortcut to repeat it. Tiled resizing and movement depend on the layout and available space; directional focus or movement may cross monitors at an edge. Swap exchanges positions, while move can rearrange the layout. Use Super + V first if you prefer freely moving a floating window.
 
 Workspace bindings use physical number-row keycodes rather than character names, so they are intended to work regardless of the selected Hungarian, US, UK or German layout. Use the number row above the letters, not the numeric keypad.
 
@@ -82,4 +91,4 @@ hyprctl reload
 
 Edit the repository's `config/hypr/hyprland.lua` to change bindings, then deploy with the bootstrap. The installed file is normally `~/.config/hypr/hyprland.lua`. Local edits to managed files are backed up and may be replaced during deployment.
 
-There are currently no custom directional window-focus, window-resize, mouse-drag, workspace 10, or KDE bindings defined by Aether. Application-specific shortcuts remain controlled by the applications themselves.
+There are currently no custom workspace 10 or KDE bindings defined by Aether. Application-specific shortcuts remain controlled by the applications themselves.
