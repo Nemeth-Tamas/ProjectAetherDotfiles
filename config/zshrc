@@ -1,0 +1,11 @@
+# Project Aether
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt share_history hist_ignore_dups
+autoload -Uz compinit
+compinit
+alias ll='eza -lah'
+alias ls='eza'
+alias cat='bat --paging=never'
+eval "$(starship init zsh)"

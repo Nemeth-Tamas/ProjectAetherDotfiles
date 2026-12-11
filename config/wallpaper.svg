@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#16161e"/><stop offset="1" stop-color="#33467c"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H1920V1080H0Z"/><circle cx="1420" cy="320" r="115" fill="#bb9af7" opacity=".65"/>
+<path fill="#414868" d="M0 840L350 390 650 680 920 280 1280 800 1580 470 1920 830V1080H0Z"/>
+<path fill="#24283b" d="M0 940L280 690 590 900 1010 590 1370 930 1710 720 1920 920V1080H0Z"/>
+<path fill="#1a1b26" d="M0 1000L420 880 700 980 1200 860 1520 970 1920 850V1080H0Z"/>
+<text x="100" y="130" fill="#7aa2f7" font-family="monospace" font-size="32" letter-spacing="12">AETHER</text>
+</svg>

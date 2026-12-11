@@ -1,0 +1,37 @@
+-- Project Aether: Hyprland 0.57+ (Lua)
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+hl.config({
+    general = { gaps_in = 5, gaps_out = 10, border_size = 2,
+        ["col.active_border"] = "rgba(7aa2f7ff)",
+        ["col.inactive_border"] = "rgba(414868ff)" },
+    decoration = { rounding = 10 },
+    input = { kb_layout = "@KEYBOARD@", touchpad = { natural_scroll = true, tap_to_click = true } },
+})
+hl.on("hyprland.start", function()
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("swaync")
+    hl.exec_cmd("nm-applet --indicator")
+    hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
+end)
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("rofi -show drun"))
+hl.bind("SUPER + E", hl.dsp.exec_cmd("thunar"))
+hl.bind("SUPER + B", hl.dsp.exec_cmd("firefox"))
+hl.bind("SUPER + Q", hl.dsp.window.close())
+hl.bind("SUPER + V", hl.dsp.window.float())
+hl.bind("SUPER + Tab", hl.dsp.window.cycle_next())
+hl.bind("SUPER + SHIFT + Q", hl.dsp.exit())
+hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind("Print", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +5%"), { repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { repeating = true })
+-- Physical number keys avoid the Hungarian keyboard's shifted symbols.
+for i = 1, 9 do
+    local key = "code:" .. tostring(i + 9)
+    hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = tostring(i) }))
+    hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = tostring(i) }))
+end

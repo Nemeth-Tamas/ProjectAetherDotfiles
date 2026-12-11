@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+[[ $# == 3 ]] || { echo 'Invoke through bootstrap.sh --apply'; exit 2; }
+profile=$1; locale=$2; keyboard=$3
+case "$profile" in bare-metal|vm) ;; *) exit 2;; esac
+case "$locale" in en_US.UTF-8|en_GB.UTF-8|hu_HU.UTF-8) ;; *) exit 2;; esac
+case "$keyboard" in hu|us|gb|de) ;; *) exit 2;; esac
+(( EUID != 0 )) || { echo 'Run as the intended desktop user, not root.'; exit 1; }
+source /etc/os-release
+[[ "$ID" == arch ]] || { echo 'Arch Linux required.'; exit 1; }
+repo=$(cd "$(dirname "$0")/.." && pwd)
+state="$HOME/.local/state/aether"
+backup=$(mktemp -d "$HOME/.aether-backup.XXXXXXXX")
+mkdir -p "$state"
+log="$state/install-$(date +%Y%m%d-%H%M%S).log"
+exec > >(tee -a "$log") 2>&1
+trap 'rc=$?; echo "Install failed at line $LINENO (exit $rc); log: $log; backup: $backup" >&2' ERR
+echo "=== AETHER INSTALL / $profile ==="
+echo "Backup: $backup"
+sudo -v
+manifest=hyprland
+[[ "$profile" != vm ]] || manifest=kde
+mapfile -t packages < <(cat "$repo/packages/shared.txt" "$repo/packages/$manifest.txt" | grep -Ev '^[[:space:]]*(#|$)' | sort -u)
+echo '=== PACKAGES ==='
+sudo pacman -Syu --needed "${packages[@]}"
+echo '=== LOCALE AND KEYBOARD ==='
+sudo cp -a /etc/locale.gen "$backup/locale.gen"
+for f in /etc/locale.conf /etc/vconsole.conf; do
+    if [[ -f "$f" ]]; then sudo cp -a "$f" "$backup/"; fi
+done
+sudo sed -i -E 's/^#(en_US.UTF-8|en_GB.UTF-8|hu_HU.UTF-8) UTF-8/\1 UTF-8/' /etc/locale.gen
+sudo locale-gen
+sudo localectl set-locale "LANG=$locale"
+case "$keyboard" in gb) console=uk;; de) console=de-latin1;; *) console=$keyboard;; esac
+sudo localectl --no-convert set-keymap "$console"
+sudo localectl --no-convert set-x11-keymap "$keyboard"
+
+echo '=== USER CONFIGURATION ==='
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+deploy() {
+    local src=$1 dest=$2 key=$3 tmp
+    mkdir -p "$(dirname "$dest")"
+    if [[ -e "$dest" || -L "$dest" ]]; then
+        if [[ ! -L "$dest" ]] && cmp -s "$src" "$dest"; then return 0; fi
+        mkdir -p "$(dirname "$backup/$key")"
+        cp -a -- "$dest" "$backup/$key"
+    fi
+    tmp=$(mktemp "$(dirname "$dest")/.aether.XXXXXXXX")
+    cat "$src" > "$tmp"
+    chmod 644 "$tmp"
+    mv -fT -- "$tmp" "$dest"
+}
+deploy "$repo/config/kitty/kitty.conf" "$config_home/kitty/kitty.conf" kitty/kitty.conf
+deploy "$repo/config/starship.toml" "$config_home/starship.toml" starship.toml
+deploy "$repo/config/zshrc" "$HOME/.zshrc" zshrc
+sudo chsh -s /usr/bin/zsh "$USER"
+
+if [[ "$profile" == bare-metal ]]; then
+    tmp=$(mktemp -d)
+    sed "s/@KEYBOARD@/$keyboard/g" "$repo/config/hypr/hyprland.lua" > "$tmp/hyprland.lua"
+    deploy "$tmp/hyprland.lua" "$config_home/hypr/hyprland.lua" hypr/hyprland.lua
+    deploy "$repo/config/hypr/hyprlock.conf" "$config_home/hypr/hyprlock.conf" hypr/hyprlock.conf
+    rsvg-convert "$repo/config/wallpaper.svg" -o "$tmp/wallpaper.png"
+    deploy "$tmp/wallpaper.png" "$config_home/aether/wallpaper.png" aether/wallpaper.png
+    # Hyprpaper expands ~; use a quoted absolute path for non-default XDG_CONFIG_HOME.
+    printf 'wallpaper {\n    monitor =\n    path = %s\n    fit_mode = cover\n}\n' "$config_home/aether/wallpaper.png" > "$tmp/hyprpaper.conf"
+    deploy "$tmp/hyprpaper.conf" "$config_home/hypr/hyprpaper.conf" hypr/hyprpaper.conf
+    deploy "$repo/config/waybar/config.jsonc" "$config_home/waybar/config.jsonc" waybar/config.jsonc
+    deploy "$repo/config/waybar/style.css" "$config_home/waybar/style.css" waybar/style.css
+    deploy "$repo/config/rofi/config.rasi" "$config_home/rofi/config.rasi" rofi/config.rasi
+    rm -rf "$tmp"
+else
+    echo 'KDE installed; Plasma theme and keyboard session validation deferred.'
+    if command -v kwriteconfig6 >/dev/null; then
+        kwriteconfig6 --file kxkbrc --group Layout --key Use true
+        kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$keyboard"
+    fi
+fi
+echo '=== SERVICES ==='
+# Preserve the existing network and SSH setup; never restart them over SSH.
+sudo systemctl enable NetworkManager.service sshd.service bluetooth.service
+sudo systemctl enable sddm.service
+sudo systemctl set-default graphical.target
+printf 'profile=%s\nlocale=%s\nkeyboard=%s\n' "$profile" "$locale" "$keyboard" > "$state/profile"
+echo '=== AETHER INSTALL COMPLETE ==='
+echo "Log: $log"
+echo "Backup: $backup"
+echo 'Reboot manually after reviewing the output.'

@@ -1,30 +1,27 @@
 # Project Aether
 
-A reproducible Arch Linux engineering workstation with a cohesive Tokyo Night visual identity.
+A reproducible Arch Linux engineering workstation with a Tokyo Night visual identity.
 
-## Target profiles
+## Install on an existing Arch base
 
-- Bare metal: Hyprland (Wayland).
-- Virtual machine: KDE Plasma, sharing the same theme, shell, tools and conventions where practical.
-
-## Planned bootstrap interface
+Run as your intended desktop user with sudo access. Back up your data first. The installer uses a full pacman upgrade, installs desktop packages, writes backed-up user configuration and enables SDDM. It never partitions disks or reboots. Existing SSH and Wi-Fi authentication settings are preserved.
 
 ```sh
-bash bootstrap.sh --locale en_US.UTF-8 --keyboard hu
-bash bootstrap.sh --vm --locale en_US.UTF-8 --keyboard us
+bash bootstrap.sh --bare-metal --locale en_US.UTF-8 --keyboard hu --dry-run
+bash bootstrap.sh --bare-metal --locale en_US.UTF-8 --keyboard hu --apply
+# VM profile (experimental; KDE theme not yet implemented)
+bash bootstrap.sh --vm --locale en_US.UTF-8 --keyboard us --apply
 ```
 
-The bootstrap is not implemented yet. Planned requirements include independent locale and keyboard selection, interactive and unattended modes, dry runs, idempotency, configuration backups, explicit privilege escalation, package manifests, diagnostics, and automated tests.
+Without --apply the bootstrap only prints its plan. --non-interactive selects defaults, not automatic pacman confirmation. User config backups are placed in ~/.aether-backup.* and logs in ~/.local/state/aether. Run `bash tests/test-bootstrap.sh` for CLI checks.
 
-English and Hungarian locale support is planned. SSH configuration must be explicit, with password authentication available for trusted networks and MaxAuthTries set to 20 when the SSH profile is enabled. Never store credentials, private keys, Wi-Fi secrets or machine-specific sensitive data in this repository.
+Hyprland config targets the current Lua API (0.57+). Initial shortcuts: Super+Enter terminal, Super+D launcher, Super+E files, Super+B browser, Super+Q close, Super+L lock, Super+Shift+Q logout. Physical number keys select workspaces.
 
-## Roadmap
+## Status
 
-- [ ] Bootstrap argument parsing, profile selection and tests
-- [ ] Base packages and shared shell configuration
-- [ ] Hyprland profile
-- [ ] KDE VM profile
-- [ ] Tokyo Night theme and consistent keyboard shortcuts
-- [ ] Engineering, networking and embedded development tools
-- [ ] Lab network profiles and diagnostics
-- [ ] Recovery and reproducibility testing
+- CLI planning and tests implemented.
+- Initial Hyprland and shared package deployment implemented; awaiting physical acceptance.
+- KDE VM packages included, full theme and guest integration deferred.
+- SSH provisioning, complete engineering tools, power/idle policy, recovery and advanced theme work remain pending.
+
+Never commit credentials, private keys or Wi-Fi secrets.

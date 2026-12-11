@@ -1,0 +1,9 @@
+plasma-desktop
+plasma-workspace
+kwin
+dolphin
+konsole
+plasma-nm
+plasma-pa
+kscreen
+xdg-desktop-portal-kde

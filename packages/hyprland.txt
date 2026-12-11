@@ -1,0 +1,14 @@
+hyprland
+hyprpaper
+hyprlock
+hyprpolkitagent
+waybar
+rofi
+swaync
+thunar
+gvfs
+wl-clipboard
+grim
+slurp
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk

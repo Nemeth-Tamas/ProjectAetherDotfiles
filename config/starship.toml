@@ -1,0 +1,14 @@
+add_newline = true
+palette = "tokyo_night"
+[palettes.tokyo_night]
+blue = "#7aa2f7"
+green = "#9ece6a"
+red = "#f7768e"
+purple = "#bb9af7"
+[directory]
+style = "bold blue"
+[git_branch]
+style = "bold purple"
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
