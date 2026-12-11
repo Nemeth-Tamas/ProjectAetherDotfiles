@@ -1,0 +1,16 @@
+name: Bootstrap CLI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        run: bash -n bootstrap.sh tests/test-bootstrap.sh
+      - name: CLI regression tests
+        run: bash tests/test-bootstrap.sh
