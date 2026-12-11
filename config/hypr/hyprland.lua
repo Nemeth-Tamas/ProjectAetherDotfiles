@@ -35,7 +35,17 @@ hl.bind("SUPER + V", hl.dsp.window.float())
 hl.bind("SUPER + F", function()
     hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle", layout_aware = false }))
 end)
-hl.bind("SUPER + Tab", hl.dsp.window.cycle_next())
+-- Monocle hides non-focused tiled windows, so use its layout dispatcher.
+local function cycle_window(forward)
+    local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if ws and ws.tiled_layout == "monocle" then
+        hl.dispatch(hl.dsp.layout(forward and "cyclenext" or "cycleprev"))
+    else
+        hl.dispatch(hl.dsp.window.cycle_next({ next = forward }))
+    end
+end
+hl.bind("SUPER + Tab", function() cycle_window(true) end)
+hl.bind("SUPER + SHIFT + Tab", function() cycle_window(false) end)
 hl.bind("SUPER + SHIFT + Q", hl.dsp.exit())
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind("Print", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
@@ -64,12 +74,7 @@ local function cycle_layout()
         selector = ws.special and tostring(ws.name) or "name:" .. tostring(ws.name)
     end
     hl.workspace_rule({ workspace = selector, layout = next_layout })
-    local current = hl.get_active_special_workspace() or hl.get_active_workspace()
-    if current and current.tiled_layout == next_layout then
-        hl.notification.create({ text = "Layout: " .. next_layout, timeout = 1800 })
-    else
-        hl.notification.create({ text = "Requested layout: " .. next_layout .. " (not yet confirmed)", timeout = 1800 })
-    end
+    hl.notification.create({ text = "Layout: " .. next_layout, timeout = 1800 })
 end
 hl.bind("SUPER + T", cycle_layout)
 hl.bind("SUPER + SHIFT + T", function()
