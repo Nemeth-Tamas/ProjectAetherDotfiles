@@ -1,0 +1,7 @@
+[Unit]
+Description=Apply Aether power source profile
+After=upower.service power-profiles-daemon.service
+Wants=upower.service power-profiles-daemon.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/aether/aether-power

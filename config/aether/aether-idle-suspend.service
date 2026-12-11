@@ -1,0 +1,5 @@
+[Unit]
+Description=Aether battery-only idle suspend
+[Service]
+Type=exec
+ExecStart=/bin/bash %h/.local/bin/aether-idle-suspend

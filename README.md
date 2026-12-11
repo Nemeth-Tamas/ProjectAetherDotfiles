@@ -29,3 +29,7 @@ Never commit credentials, private keys or Wi-Fi secrets.
 ## Application provisioning
 
 `bash apps.sh --dry-run` lists the independent engineering package profile. `bash apps.sh --apply` installs the official packages, grants Wireshark capture and serial access, and offers reviewed AUR builds for 1Password, its CLI, and Antigravity IDE. Use `--no-aur` for official packages only. No DHCP/TFTP, container or other network services are automatically started. Existing installed AUR packages are skipped; updates need separate review. Vendor IDE download fallback: https://antigravity.google/download/linux .
+
+## Laptop power and recovery
+
+Bare-metal bootstrap installs automatic power-source policy (balanced on external power, power-saver on battery), battery-only idle suspend after 10 minutes, and battery-only idle locking after 5 minutes. Lid close suspends on battery and is ignored on external power or dock. Manual suspend remains available; desktop idle inhibitors are respected. Waybar can cycle power profiles until the next power-source transition. Btrfs root/EFI snapshots are enabled only on the matching Aether layout; see [recovery](docs/recovery.md). GTK/Qt dark theming is deployed for Hyprland; KDE is deferred.

@@ -1,4 +1,7 @@
 -- Project Aether: Hyprland 0.57+ (Lua)
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct:qt6ct")
+hl.env("XCURSOR_THEME", "Adwaita")
+hl.env("XCURSOR_SIZE", "24")
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 hl.config({
     general = { gaps_in = 5, gaps_out = 10, border_size = 2,
@@ -8,7 +11,11 @@ hl.config({
     input = { kb_layout = "@KEYBOARD@", touchpad = { natural_scroll = true, tap_to_click = true } },
 })
 hl.on("hyprland.start", function()
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark")
     hl.exec_cmd("waybar")
+    hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("swaync")
     hl.exec_cmd("swayosd-server")

@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily Aether snapshot
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15min
+[Install]
+WantedBy=timers.target

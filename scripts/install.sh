@@ -74,7 +74,15 @@ if [[ "$profile" == bare-metal ]]; then
     deploy "$repo/config/waybar/style.css" "$config_home/waybar/style.css" waybar/style.css
     deploy "$repo/config/rofi/config.rasi" "$config_home/rofi/config.rasi" rofi/config.rasi
     deploy "$repo/config/swayosd/style.css" "$config_home/swayosd/style.css" swayosd/style.css
+    deploy "$repo/config/hypr/hypridle.conf" "$config_home/hypr/hypridle.conf" hypr/hypridle.conf
+    deploy "$repo/config/aether/idle-suspend.sh" "$HOME/.local/bin/aether-idle-suspend" aether/idle-suspend.sh
+    deploy "$repo/config/aether/aether-idle-suspend.service" "$config_home/systemd/user/aether-idle-suspend.service" systemd/user/aether-idle-suspend.service
+    deploy "$repo/config/gtk-3.0/settings.ini" "$config_home/gtk-3.0/settings.ini" gtk-3.0/settings.ini
+    deploy "$repo/config/gtk-4.0/settings.ini" "$config_home/gtk-4.0/settings.ini" gtk-4.0/settings.ini
+    deploy "$repo/config/qt5ct/qt5ct.conf" "$config_home/qt5ct/qt5ct.conf" qt5ct/qt5ct.conf
+    deploy "$repo/config/qt6ct/qt6ct.conf" "$config_home/qt6ct/qt6ct.conf" qt6ct/qt6ct.conf
     bash "$repo/scripts/install-greeter.sh" --stage
+    bash "$repo/scripts/install-system.sh"
     rm -rf "$tmp"
 else
     echo 'KDE installed; Plasma theme and keyboard session validation deferred.'

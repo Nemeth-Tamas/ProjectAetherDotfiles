@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+[Action]
+Description = Creating Aether root and EFI recovery snapshot...
+When = PreTransaction
+Exec = /usr/local/bin/aether-snapshot pre-pacman

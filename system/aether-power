@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+state=/run/aether-power-source
+source=$(busctl --system get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery)
+case "$source" in
+    "b true") desired=power-saver; mode=battery ;;
+    "b false") desired=balanced; mode=external ;;
+    *) exit 1 ;;
+esac
+[[ ! -f "$state" || $(cat "$state") != "$mode" ]] || exit 0
+powerprofilesctl set "$desired"
+printf '%s\n' "$mode" > "$state"
+echo "Aether: $mode -> $desired"

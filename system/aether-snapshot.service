@@ -1,0 +1,5 @@
+[Unit]
+Description=Aether daily system snapshot
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aether-snapshot daily

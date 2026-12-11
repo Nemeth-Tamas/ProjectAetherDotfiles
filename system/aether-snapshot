@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+kind=${1:-manual}
+case "$kind" in daily|pre-pacman|manual) ;; *) echo 'Usage: aether-snapshot [daily|pre-pacman|manual]'; exit 2;; esac
+(( EUID == 0 )) || { echo 'Run as root.'; exit 1; }
+[[ $(findmnt -n -o FSTYPE /) == btrfs && $(findmnt -n -o FSROOT /) == /@ ]] || { echo 'Not an Aether @ root; skipping.'; exit 0; }
+[[ $(findmnt -n -o FSROOT --mountpoint /.snapshots) == /@snapshots ]] || { echo 'Missing @snapshots mount'; exit 1; }
+[[ $(findmnt -n -o FSTYPE --mountpoint /boot) == vfat ]] || { echo 'Missing EFI mount'; exit 1; }
+exec 9>/run/lock/aether-snapshot.lock
+flock -w 60 9
+chmod 700 /.snapshots
+dir="/.snapshots/$(date -u +%Y%m%dT%H%M%S%N)-$kind"
+mkdir "$dir"
+cleanup() {
+    if [[ -d "$dir/root" ]]; then btrfs subvolume delete "$dir/root" || true; fi
+    rm -f -- "$dir/boot.tar" "$dir/info"
+    rmdir "$dir" || true
+}
+trap cleanup ERR
+btrfs subvolume snapshot -r / "$dir/root"
+tar -C /boot -cf "$dir/boot.tar" .
+printf 'created=%s\nkind=%s\n' "$(date -Is)" "$kind" > "$dir/info"
+trap - ERR
+echo "Snapshot: $dir"
+case "$kind" in daily) keep=7;; pre-pacman) keep=5;; manual) exit 0;; esac
+mapfile -t dirs < <(find /.snapshots -mindepth 1 -maxdepth 1 -type d -name "*-$kind" -printf '%f\n' | sort -r)
+for ((i=keep; i<${#dirs[@]}; i++)); do
+    old="/.snapshots/${dirs[i]}"
+    [[ -f "$old/info" && -f "$old/boot.tar" && -d "$old/root" ]] || continue
+    btrfs subvolume delete "$old/root"
+    rm -f -- "$old/boot.tar" "$old/info"
+    rmdir "$old"
+done
