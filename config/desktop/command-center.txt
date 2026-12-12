@@ -1,0 +1,9 @@
+file-search|Find Files|Search ordinary files and folders under home|system-search
+git-projects|Git Projects|Open a terminal in a local repository|folder-development
+serial|Serial Console|Choose a serial device and baud rate|utilities-terminal
+web|Web Search|Search the web in your default browser|web-browser
+links|Quick Links|Open documentation and local bookmarks|user-bookmarks
+system|System Tools|Network audio Bluetooth and diagnostics|preferences-system
+clipboard|Clipboard History|Restore an earlier copied text item|edit-paste
+clipboard-clear|Clear Clipboard History|Confirm before clearing saved clipboard text|edit-clear
+emoji|Emoji Picker|Search emojis and copy selection|face-smile
