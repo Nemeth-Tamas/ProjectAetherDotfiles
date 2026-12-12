@@ -1,7 +1,7 @@
 @import "config.rasi"
-window { width: 430px; height: 250px; }
+window { width: 430px; }
 mainbox { children: [ inputbar, message, listview ]; }
 inputbar { children: [ prompt ]; }
-listview { lines: 2; fixed-height: true; }
+listview { lines: 2; fixed-height: true; scrollbar: false; }
 element { children: [ element-text ]; padding: 13px; }
 element selected.normal { background-color: #33467c; }
