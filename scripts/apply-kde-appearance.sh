@@ -6,6 +6,19 @@ config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 [[ -e "$state/kde-appearance.pending" ]] || exit 0
 [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]] || exit 0
 plasma-apply-colorscheme AetherTokyoNight
+# Use KDE's native icon refresh utility where available.
+kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme Papirus-Dark
+if [[ -x /usr/lib/plasma-changeicons ]]; then
+    /usr/lib/plasma-changeicons Papirus-Dark || echo 'Icon refresh deferred until next login.'
+fi
+# Qt 6 serialized QFont values; keep the terminal's own font settings independent.
+ui_font='Noto Sans,10,-1,5,400,0,0,0,0,0'
+mono_font='JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0'
+for key in font menuFont toolBarFont; do
+    kwriteconfig6 --notify --file kdeglobals --group General --key "$key" "$ui_font"
+done
+kwriteconfig6 --notify --file kdeglobals --group General --key fixed "$mono_font"
+echo 'KDE appearance: Papirus-Dark, Noto Sans and JetBrainsMono Nerd Font configured.'
 # Plasma shell may not yet be ready during autostart.
 for ((i=0;i<20;i++)); do
     if plasma-apply-wallpaperimage "$config_home/aether/wallpaper.png"; then

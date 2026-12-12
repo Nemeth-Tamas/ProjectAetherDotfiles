@@ -21,6 +21,7 @@ jobs:
           bash tests/test-bootstrap.sh
           bash tests/test-power-menu.sh
           bash tests/test-update.sh
+          bash tests/test-kde-appearance.sh
       - name: Zsh configuration regression
         run: |
           sudo apt-get update
