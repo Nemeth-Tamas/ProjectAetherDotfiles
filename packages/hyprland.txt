@@ -4,6 +4,7 @@ hyprlock
 hyprpolkitagent
 waybar
 rofi
+rofi-calc
 swaync
 thunar
 gvfs
