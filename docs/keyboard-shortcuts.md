@@ -86,7 +86,14 @@ Layouts are selected per workspace for the current session; persistence across r
 | Ctrl + Left | Move cursor backward by one word |
 | Ctrl + Right | Move cursor forward by one word |
 | Delete | Delete character after cursor |
-| Home / End | Jump to beginning / end of command line |
+| Home / End | Jump to beginning / end of command line (End can accept a suggestion) |
+| Right (at end of command) | Accept the inline suggestion |
+| Ctrl + Right (at end of command) | Accept the next suggested word |
+| Tab | Complete input or open the completion selection menu |
+| Tab / Shift + Tab or arrows (in completion menu) | Move between matches |
+| Enter (in completion menu) | Accept selected completion |
+
+Inline suggestions use history first and completion second, displayed in muted Tokyo Night gray. Syntax highlighting distinguishes recognized commands, arguments and unknown commands while typing. The visible multi-candidate menu is opened with Tab; there is no continuously expanding list while typing. Both profiles install the plugins from Arch's official repositories.
 
 These bindings are implemented in Zsh's line editor (Emacs and vi insert keymaps), not globally in Kitty. Full-screen terminal applications and remote shells retain their own keybindings.
 
