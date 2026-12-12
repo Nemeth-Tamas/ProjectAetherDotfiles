@@ -21,7 +21,7 @@ Project Aether separates the desktop, engineering applications, and ongoing upda
 | Virtual machines | KDE Plasma; experimental, with desktop-specific polish deferred |
 | Appearance | Tokyo Night terminal, floating Waybar, Rofi and Qt palettes; complementary dark GTK theme, Papirus-Dark icons, Adwaita cursors |
 | Login | SDDM with optional custom Aether greeter |
-| Shell | Zsh, Starship, Kitty, modern CLI utilities |
+| Shell | Zsh, Starship, Kitty, history/completion autosuggestions, selectable completion menu, syntax highlighting, modern CLI utilities |
 | Networking | NetworkManager, SSH, Wireshark, serial and router-lab tools |
 | Development | Git, compilers, Rustup, Python, Node.js, containers, Antigravity IDE (AUR) |
 | Credentials | GNOME Keyring / Secret Service, Seahorse, optional 1Password and CLI |
