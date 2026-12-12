@@ -9,9 +9,24 @@ This reference describes the shortcuts actually defined by the Hyprland profile.
 | Shortcut | Action |
 | --- | --- |
 | Super + Enter | Open Kitty terminal |
-| Super + D | Open Rofi application launcher |
+| Super + D | Open Aether Command Center (Rofi) |
 | Super + E | Open Thunar file manager |
 | Super + B | Open Firefox |
+
+## Aether Command Center
+
+Super + D or the Arch icon opens Apps. Click any mode tab, or use Tab / Shift + Tab to switch modes. Use Up / Down for results, Enter to select, Escape to close.
+
+| Mode | Purpose |
+| --- | --- |
+| Apps | Installed GUI apps, safe power actions and searchable mode shortcuts |
+| Windows | Find and focus open windows (Wayland compositor support required) |
+| Files | Browse directories, open files in their default apps; hidden files off by default |
+| SSH | Saved hosts from OpenSSH config and known_hosts; opens Kitty |
+| Run | Executables on PATH; Ctrl + Enter executes typed input, Shift + Enter launches selected command in Kitty |
+| Calc | Live arithmetic, expressions and conversions using rofi-calc |
+
+Search Apps for "Browse Files", "SSH Connections", "Run Command", "Calculator" or "Switch Windows" to jump straight to that mode instead of cycling. SSH aliases are configured locally in ~/.ssh/config; do not commit credentials or host-specific data. Use Kitty directly for pipelines, shell expansions and interactive commands. The file browser is not a recursive Spotlight index. Rofi run/SSH history and entry history are disabled; clipboard history is not enabled. Calculator plugin history is independent of Rofi's history.
 
 ## Windows and workspaces
 
