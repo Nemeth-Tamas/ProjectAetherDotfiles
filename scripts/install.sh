@@ -84,6 +84,19 @@ if [[ "$profile" == bare-metal ]]; then
     for mode in window filebrowser ssh run calc; do
         deploy "$repo/config/desktop/aether-rofi-$mode.desktop" "$data_home/applications/aether-rofi-$mode.desktop" "applications/aether-rofi-$mode.desktop"
     done
+    deploy "$repo/config/aether/tools.sh" "$HOME/.local/bin/aether-tools" aether/tools.sh
+    chmod 755 "$HOME/.local/bin/aether-tools"
+    deploy "$repo/config/aether/aether-clipboard.service" "$config_home/systemd/user/aether-clipboard.service" systemd/user/aether-clipboard.service
+    while IFS='|' read -r action name comment icon; do
+        [[ -n "$action" ]] || continue
+        printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=/bin/bash "%s" %s\nIcon=%s\nTerminal=false\nCategories=Utility;\n' "$name" "$comment" "$HOME/.local/bin/aether-tools" "$action" "$icon" > "$tmp/aether-$action.desktop"
+        deploy "$tmp/aether-$action.desktop" "$data_home/applications/aether-$action.desktop" "applications/aether-$action.desktop"
+    done < "$repo/config/desktop/command-center.txt"
+    systemctl --user daemon-reload || true
+    if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+        systemctl --user import-environment WAYLAND_DISPLAY
+        systemctl --user start aether-clipboard.service
+    fi
     deploy "$repo/config/swayosd/style.css" "$config_home/swayosd/style.css" swayosd/style.css
     deploy "$repo/config/hypr/hypridle.conf" "$config_home/hypr/hypridle.conf" hypr/hypridle.conf
     deploy "$repo/config/aether/idle-suspend.sh" "$HOME/.local/bin/aether-idle-suspend" aether/idle-suspend.sh
