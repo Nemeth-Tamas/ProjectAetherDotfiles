@@ -1,0 +1,10 @@
+[Unit]
+Description=Aether persistent text clipboard history
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+UMask=0077
+ExecStart=%h/.local/bin/aether-tools clipboard-watch
+Restart=on-failure
+RestartSec=3
