@@ -81,6 +81,9 @@ if [[ "$profile" == bare-metal ]]; then
         sed "s|@POWER_MENU@|$HOME/.local/bin/aether-power-menu|g" "$repo/config/desktop/aether-$action.desktop" > "$tmp/aether-$action.desktop"
         deploy "$tmp/aether-$action.desktop" "$data_home/applications/aether-$action.desktop" "applications/aether-$action.desktop"
     done
+    for mode in window filebrowser ssh run calc; do
+        deploy "$repo/config/desktop/aether-rofi-$mode.desktop" "$data_home/applications/aether-rofi-$mode.desktop" "applications/aether-rofi-$mode.desktop"
+    done
     deploy "$repo/config/swayosd/style.css" "$config_home/swayosd/style.css" swayosd/style.css
     deploy "$repo/config/hypr/hypridle.conf" "$config_home/hypr/hypridle.conf" hypr/hypridle.conf
     deploy "$repo/config/aether/idle-suspend.sh" "$HOME/.local/bin/aether-idle-suspend" aether/idle-suspend.sh
