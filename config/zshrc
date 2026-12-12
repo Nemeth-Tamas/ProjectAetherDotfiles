@@ -9,3 +9,10 @@ alias ll='eza -lah'
 alias ls='eza'
 alias cat='bat --paging=never'
 eval "$(starship init zsh)"
+
+# Ctrl+Left/Right: word-wise command-line navigation in Kitty and other xterm-compatible terminals.
+for aether_keymap in emacs viins; do
+    bindkey -M "$aether_keymap" $'\e[1;5D' backward-word
+    bindkey -M "$aether_keymap" $'\e[1;5C' forward-word
+done
+unset aether_keymap
