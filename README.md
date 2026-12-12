@@ -160,7 +160,13 @@ See the [complete keyboard shortcuts and Waybar reference](docs/keyboard-shortcu
 
 The bare-metal profile deploys Hyprland Lua configuration (targeting 0.57+). It does not use a legacy hyprland.conf. Hyprland's random splash text and built-in logo are disabled; animations are unchanged.
 
-To set a personal wallpaper, first obtain an image you are allowed to use:
+### Wallpaper
+
+**Tokyo Night photo:** [Download the original wallpaper suggestion from Unsplash (2560 px)](https://images.unsplash.com/photo-1660477703315-516fe0575770?w=2560&q=95).
+
+This is the photo link originally suggested during Aether's desktop setup. The photo is not bundled or downloaded automatically.
+
+Download it locally (or choose your own image), then apply it to the Hyprland profile:
 
 ```bash
 bash scripts/set-wallpaper.sh ~/Pictures/Wallpapers/tokyo-rain.jpg
