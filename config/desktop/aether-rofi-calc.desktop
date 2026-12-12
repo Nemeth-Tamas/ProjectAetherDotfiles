@@ -2,7 +2,7 @@
 Type=Application
 Name=Calculator
 Comment=Calculate expressions and conversions
-Exec=rofi -show calc -replace
+Exec=rofi -modes calc -show calc -no-show-match -no-sort -replace
 Icon=accessories-calculator
 Terminal=false
 Categories=Utility;
