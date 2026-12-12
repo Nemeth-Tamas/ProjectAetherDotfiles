@@ -3,8 +3,18 @@ HISTFILE=$HOME/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
 setopt share_history hist_ignore_dups
+# Native completion with an interactive selection menu.
+zmodload zsh/complist
 autoload -Uz compinit
 compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{blue}-- %d --%f'
+zstyle ':completion:*:options' description yes
+zstyle ':completion:*:default' list-colors 'di=34:ln=36:ex=32:ma=7;34'
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+setopt AUTO_LIST AUTO_MENU
+unsetopt MENU_COMPLETE
 alias ll='eza -lah'
 alias ls='eza'
 alias cat='bat --paging=never'
@@ -23,3 +33,16 @@ for aether_keymap in emacs viins; do
     bindkey -M "$aether_keymap" '\e[4~' end-of-line
 done
 unset aether_keymap
+
+# Fish-style inline suggestions. Prefer history, then native completion.
+# Plugins are installed from Arch's official repositories, never fetched at shell startup.
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#7b849e'
+if [[ -o interactive && -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+    source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+fi
+
+# Syntax highlighting must be sourced after the other widgets and plugins.
+if [[ -o interactive && -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
