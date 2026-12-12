@@ -1,5 +1,5 @@
 @import "config.rasi"
-window { width: 430px; }
+window { width: 430px; height: 250px; }
 mainbox { children: [ inputbar, message, listview ]; }
 inputbar { children: [ prompt ]; }
 listview { lines: 2; fixed-height: true; }
