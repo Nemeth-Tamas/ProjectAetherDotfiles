@@ -47,6 +47,15 @@ Workspace bindings use physical number-row keycodes rather than character names,
 
 Layouts are selected per workspace for the current session; persistence across reloads or restarts is not provided. Exact geometry depends on the window count, available space and application constraints.
 
+## Kitty and Zsh command-line editing
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl + Left | Move cursor backward by one word |
+| Ctrl + Right | Move cursor forward by one word |
+
+These bindings are implemented in Zsh's line editor (Emacs and vi insert keymaps), not globally in Kitty. Full-screen terminal applications and remote shells retain their own keybindings.
+
 ## Kitty transparency
 
 Kitty defaults to 68% background opacity, with fully opaque text. In a newly opened Kitty window, use Ctrl + Shift + A followed by M to increase opacity, or Ctrl + Shift + A followed by L to decrease opacity (Kitty's built-in shortcuts). Existing windows must be reopened once to enable dynamic opacity.
