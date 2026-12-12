@@ -37,7 +37,7 @@ configuration {
 }
 window {
     width: 720px;
-    height: 550px;
+    children: [ mainbox ];
     location: center;
     anchor: center;
     background-color: @aether-bg;
@@ -47,10 +47,13 @@ window {
     padding: 18px;
 }
 mainbox {
-    spacing: 14px;
+    orientation: vertical;
+    expand: true;
+    spacing: 8px;
     children: [ inputbar, mode-switcher, listview, message, textbox-hint ];
 }
 inputbar {
+    expand: false;
     children: [ prompt, entry ];
     background-color: @aether-panel;
     border-radius: 12px;
@@ -59,16 +62,27 @@ inputbar {
 }
 prompt { text-color: @aether-accent; vertical-align: 0.5; }
 entry { max-history: 0; placeholder: "Search..."; placeholder-color: @aether-muted; vertical-align: 0.5; }
-listview { lines: 7; spacing: 5px; scrollbar: false; fixed-height: true; dynamic: false; }
-element { padding: 10px 12px; border-radius: 10px; spacing: 12px; children: [ element-icon, element-text ]; }
+listview {
+    expand: true;
+    layout: vertical;
+    columns: 1;
+    lines: 8;
+    spacing: 3px;
+    scrollbar: true;
+    fixed-height: true;
+    dynamic: false;
+}
+scrollbar { width: 4px; handle-color: @aether-selected; border-radius: 2px; }
+element { padding: 6px 12px; border-radius: 10px; spacing: 12px; children: [ element-icon, element-text ]; }
 element normal.normal, element alternate.normal { background-color: transparent; text-color: @aether-fg; }
 element selected.normal { background-color: @aether-selected; text-color: @aether-fg; }
-element-icon { size: 28px; vertical-align: 0.5; }
+element-icon { size: 24px; vertical-align: 0.5; }
 element-text { background-color: transparent; text-color: inherit; vertical-align: 0.5; }
-message { padding: 6px; }
+message { expand: false; padding: 4px; }
 textbox { text-color: @aether-muted; }
 
 mode-switcher {
+    expand: false;
     orientation: horizontal;
     spacing: 5px;
 }
@@ -84,6 +98,7 @@ button selected.normal {
     text-color: @aether-fg;
 }
 textbox-hint {
+    expand: false;
     str: "Tab: mode   |   Ctrl+U: clear   |   Enter: open   |   Esc: close";
     text-color: @aether-muted;
     horizontal-align: 0.5;
