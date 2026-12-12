@@ -24,9 +24,26 @@ Super + D or the Arch icon opens Apps. Click any mode tab, or use Tab / Shift + 
 | Files | Browse directories, open files in their default apps; hidden files off by default |
 | SSH | Saved hosts from OpenSSH config and known_hosts; opens Kitty |
 | Run | Executables on PATH; Ctrl + Enter executes typed input, Shift + Enter launches selected command in Kitty |
-| Calc | Live arithmetic, expressions and conversions using rofi-calc |
 
-Search Apps for "Browse Files", "SSH Connections", "Run Command", "Calculator" or "Switch Windows" to jump straight to that mode instead of cycling. SSH aliases are configured locally in ~/.ssh/config; do not commit credentials or host-specific data. Use Kitty directly for pipelines, shell expansions and interactive commands. The file browser is not a recursive Spotlight index. Rofi run/SSH history and entry history are disabled; clipboard history is not enabled. Calculator plugin history is independent of Rofi's history.
+
+Search Apps for "Browse Files", "SSH Connections", "Run Command", "Calculator" or "Switch Windows" to jump straight to that mode instead of cycling. SSH aliases are configured locally in ~/.ssh/config; do not commit credentials or host-specific data. Use Kitty directly for pipelines, shell expansions and interactive commands. The file browser is not a recursive Spotlight index. Rofi run/SSH history and entry history are disabled; clipboard history is now enabled for ordinary text. Calculator plugin history is independent of Rofi's history. Calculator runs separately to avoid plugin state leaking into the tab cycle. Ctrl+U clears the search field.
+
+### Searchable quick actions (Apps tab)
+
+| Search | Action |
+| --- | --- |
+| Calculator | Standalone calculator with live results |
+| Find Files | Recursive search of up to 20,000 non-hidden home files/folders; respects ignore rules and excludes generated trees |
+| Git Projects | Find Git repositories under ~/projects (six levels); open Kitty in the selected repo |
+| Serial Console | Select a connected serial device and baud rate, then open Picocom |
+| Web Search | Enter a Google query in the default browser |
+| Quick Links | Documentation and locally configured links |
+| System Tools | Network, audio, Bluetooth, monitor, journal and USB tools |
+| Emoji Picker | Search and copy emojis |
+| Clipboard History | Search and copy a previous text entry |
+| Clear Clipboard History | Confirm clearing the history and current clipboard |
+
+Add your own HTTP(S) links in ~/.config/aether/links.tsv as one label, literal tab, URL per line. Keep local links and secrets out of Git. Clipboard history stores up to 500 ordinary text items locally in `$XDG_STATE_HOME/aether/clipboard/db` (default ~/.local/state/aether/clipboard/db). It is not encrypted. Cliphist skips entries explicitly marked sensitive, but unmarked passwords and tokens may still be saved; never use it as a password manager. Stop the watcher with `systemctl --user stop aether-clipboard.service`; it starts again on next Hyprland login. Clear history is not secure disk erasure.
 
 ## Windows and workspaces
 
