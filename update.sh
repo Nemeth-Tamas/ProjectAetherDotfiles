@@ -1,29 +1,63 @@
 #!/usr/bin/env bash
 set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-[[ $# -le 1 ]] || { echo 'Usage: update.sh [--system|--desktop|--apps|--help]'; exit 2; }
+usage() {
+    printf '%s\n' \
+        'Usage: update.sh [--all|--system|--desktop|--apps|--help]' \
+        'Default / --all: pull main, upgrade and redeploy the saved desktop, then update applications (including reviewed AUR updates).' \
+        '--system: official Arch packages only.' \
+        '--desktop: pull main and redeploy the saved desktop profile.' \
+        '--apps: pull main and update engineering applications.'
+}
+[[ $# -le 1 ]] || { usage >&2; exit 2; }
+mode=${1:---all}
+case "$mode" in
+    --help|-h) usage; exit 0 ;;
+    --all|--system|--desktop|--apps) ;;
+    *) echo 'Unknown update option' >&2; usage >&2; exit 2 ;;
+esac
 (( EUID != 0 )) || { echo 'Run as your desktop user, not root.'; exit 1; }
-case "${1:---system}" in
+
+load_profile() {
+    local state="$HOME/.local/state/aether/profile"
+    [[ -r "$state" ]] || { echo 'No saved profile. Run bootstrap.sh --apply with explicit options first.' >&2; exit 1; }
+    profile=$(sed -n 's/^profile=//p' "$state")
+    locale=$(sed -n 's/^locale=//p' "$state")
+    keyboard=$(sed -n 's/^keyboard=//p' "$state")
+    case "$profile" in
+        bare-metal) flag=--bare-metal ;;
+        vm) flag=--vm ;;
+        *) echo 'Invalid saved profile' >&2; exit 1 ;;
+    esac
+    case "$locale" in
+        en_US.UTF-8|en_GB.UTF-8|hu_HU.UTF-8) ;;
+        *) echo 'Invalid saved locale' >&2; exit 1 ;;
+    esac
+    case "$keyboard" in
+        hu|us|gb|de) ;;
+        *) echo 'Invalid saved keyboard' >&2; exit 1 ;;
+    esac
+}
+case "$mode" in
     --system)
         sudo pacman -Syu
         ;;
-    --desktop)
-        state="$HOME/.local/state/aether/profile"
-        [[ -r "$state" ]] || { echo 'No saved profile. Run bootstrap.sh --apply with explicit options first.'; exit 1; }
-        profile=$(sed -n 's/^profile=//p' "$state")
-        locale=$(sed -n 's/^locale=//p' "$state")
-        keyboard=$(sed -n 's/^keyboard=//p' "$state")
-        case "$profile" in bare-metal) flag=--bare-metal ;; vm) flag=--vm ;; *) echo 'Invalid saved profile'; exit 1;; esac
+    --all|--desktop)
+        load_profile
+        echo '=== AETHER: SYNC REPOSITORY ==='
         git -C "$repo" pull --ff-only origin main
-        exec bash "$repo/bootstrap.sh" "$flag" --locale "$locale" --keyboard "$keyboard" --apply
+        echo "=== AETHER: SYSTEM AND DESKTOP ($profile) ==="
+        # Bootstrap performs a full official package upgrade and backs up managed files.
+        bash "$repo/bootstrap.sh" "$flag" --locale "$locale" --keyboard "$keyboard" --apply
+        if [[ "$mode" == --all ]]; then
+            echo '=== AETHER: APPLICATIONS ==='
+            bash "$repo/apps.sh" --apply --refresh-aur
+        fi
+        echo '=== AETHER UPDATE COMPLETE ==='
+        echo 'Review any restart requirements; no reboot is performed automatically.'
         ;;
     --apps)
         git -C "$repo" pull --ff-only origin main
         exec bash "$repo/apps.sh" --apply --refresh-aur
         ;;
-    --help|-h)
-        echo 'Usage: update.sh [--system|--desktop|--apps|--help]'
-        echo 'System: pacman. Desktop: pull and redeploy saved profile. Apps: official packages plus reviewed AUR updates.'
-        ;;
-    *) echo 'Unknown update option' >&2; exit 2 ;;
 esac
