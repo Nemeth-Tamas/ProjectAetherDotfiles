@@ -7,3 +7,5 @@ plasma-nm
 plasma-pa
 kscreen
 xdg-desktop-portal-kde
+python-dbus
+spectacle

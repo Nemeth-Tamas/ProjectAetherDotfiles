@@ -7,7 +7,9 @@ export HOME="$tmp/home"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_CURRENT_DESKTOP=KDE
 export AETHER_TEST_LOG="$tmp/commands"
-mkdir -p "$HOME/.local/state/aether" "$tmp/bin"
+mkdir -p "$HOME/.local/state/aether" "$HOME/.local/bin" "$tmp/bin"
+printf '#!/bin/bash\nexit 0\n' > "$HOME/.local/bin/aether-kde-shortcuts"
+chmod +x "$HOME/.local/bin/aether-kde-shortcuts"
 export PATH="$tmp/bin:$PATH"
 for cmd in plasma-apply-colorscheme plasma-apply-wallpaperimage kwriteconfig6 qdbus6; do
     cat > "$tmp/bin/$cmd" <<'STUB'

@@ -120,11 +120,13 @@ else
     deploy "$repo/config/kde/AetherTokyoNight.colors" "$data_home/color-schemes/AetherTokyoNight.colors" color-schemes/AetherTokyoNight.colors
     deploy "$repo/scripts/apply-kde-appearance.sh" "$HOME/.local/bin/aether-kde-appearance" aether/kde-appearance.sh
     chmod 755 "$HOME/.local/bin/aether-kde-appearance"
+    deploy "$repo/scripts/apply-kde-shortcuts.py" "$HOME/.local/bin/aether-kde-shortcuts" aether/kde-shortcuts.py
+    chmod 755 "$HOME/.local/bin/aether-kde-shortcuts"
     tmp=$(mktemp -d)
     printf '[Desktop Entry]\nType=Application\nName=Aether Appearance\nExec=/bin/bash "%s"\nOnlyShowIn=KDE;\nTerminal=false\n' "$HOME/.local/bin/aether-kde-appearance" > "$tmp/aether-appearance.desktop"
     deploy "$tmp/aether-appearance.desktop" "$config_home/autostart/aether-appearance.desktop" autostart/aether-appearance.desktop
     rm -rf "$tmp"
-    for f in kdeglobals plasma-org.kde.plasma.desktop-appletsrc kscreenlockerrc; do
+    for f in kdeglobals plasma-org.kde.plasma.desktop-appletsrc kscreenlockerrc kglobalshortcutsrc kwinrc; do
         if [[ -f "$config_home/$f" ]]; then cp -a "$config_home/$f" "$backup/$f"; fi
     done
     touch "$state/kde-appearance.pending"

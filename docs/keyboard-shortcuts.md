@@ -2,7 +2,7 @@
 
 [Back to README](../README.md) · [Hyprland configuration](../config/hypr/hyprland.lua) · [Waybar configuration](../config/waybar/config.jsonc)
 
-This reference describes the shortcuts actually defined by the Hyprland profile. **Super** is the Windows/logo key. KDE uses its own shortcuts; this document does not claim that the VM profile implements the same bindings.
+This reference describes the shortcuts actually defined by the Hyprland profile. **Super** is the Windows/logo key. The Hyprland bindings below are unchanged. See [KDE Plasma VM shortcuts](#kde-plasma-vm-shortcuts) for native equivalents and KDE-specific behavior.
 
 ## Launch applications
 
@@ -162,3 +162,32 @@ hyprctl reload
 Edit the repository's `config/hypr/hyprland.lua` to change bindings, then deploy with the bootstrap. The installed file is normally `~/.config/hypr/hyprland.lua`. Local edits to managed files are backed up and may be replaced during deployment.
 
 There are currently no custom workspace 10 or KDE bindings defined by Aether. Application-specific shortcuts remain controlled by the applications themselves.
+
+## KDE Plasma VM shortcuts
+
+The KDE profile provisions these native shortcuts at graphical login or desktop update. Super is Meta. Existing unrelated shortcuts are retained where possible; these managed combinations take precedence. Nine virtual desktops are provisioned in three rows; existing desktops are never removed.
+
+| Shortcut | KDE action |
+| --- | --- |
+| Super + Enter | Kitty |
+| Super + D | KRunner (temporary Command Center until Aether Rofi integration) |
+| Super + E | Dolphin |
+| Super + B | Firefox |
+| Super + Q | Close window |
+| Super + Shift + Q | Show logout confirmation |
+| Super + F | Toggle fullscreen |
+| Super + V | Keep window above others (KDE has no Hyprland floating toggle) |
+| Super + T | Open native tile editor |
+| Super + Shift + T | Toggle desktop grid (native equivalent, not Hyprland layout cycling) |
+| Super + Tab / Super + Shift + Tab | Native window cycling |
+| Super + L | Native lock screen |
+| Super + Arrows | Directional window focus |
+| Super + Shift + Arrows | Quick tile active window (not a literal swap) |
+| Super + Ctrl + Arrows | Shrink/grow window horizontally or vertically |
+| Super + Alt + Arrows | Pack/move window in direction |
+| Super + left/right mouse drag | Move/resize window |
+| Super + 1–9 | Switch virtual desktop |
+| Super + Shift + 1–9 | Move active window to virtual desktop |
+| Print Screen | Spectacle area capture to clipboard |
+
+KDE-specific shortcuts: Alt+Tab remains an alternative to window cycling; Meta+W opens Overview; Meta+G opens Grid View; Alt+F2 opens KRunner where available. KDE's native tiling is not Hyprland's dynamic layout engine: pane swapping, fixed-pixel resize and layout cycling are not identical. Modifier and number-row mappings use Qt logical keys and need keyboard-layout and Hyper-V host interception testing. All new mappings are pending real VM acceptance.

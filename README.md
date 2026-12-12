@@ -156,7 +156,7 @@ Review upstream changes before deployment; never use partial Arch upgrades. If G
 
 ## Desktop, shortcuts and wallpaper
 
-See the [complete keyboard shortcuts and Waybar reference](docs/keyboard-shortcuts.md).
+See the [complete keyboard shortcuts and Waybar reference](docs/keyboard-shortcuts.md), including the [KDE VM mappings](docs/keyboard-shortcuts.md#kde-plasma-vm-shortcuts).
 
 The bare-metal profile deploys Hyprland Lua configuration (targeting 0.57+). It does not use a legacy hyprland.conf. Hyprland's random splash text and built-in logo are disabled; animations are unchanged.
 

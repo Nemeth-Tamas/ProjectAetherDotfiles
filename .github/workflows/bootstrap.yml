@@ -22,6 +22,7 @@ jobs:
           bash tests/test-power-menu.sh
           bash tests/test-update.sh
           bash tests/test-kde-appearance.sh
+          python3 tests/test-kde-shortcuts.py
       - name: Zsh configuration regression
         run: |
           sudo apt-get update

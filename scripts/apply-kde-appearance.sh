@@ -42,6 +42,7 @@ for ((i=0;i<20;i++)); do
            }
        '; then
         echo 'KDE appearance: single-panel geometry applied; multi-panel layouts left unchanged.'
+        "$HOME/.local/bin/aether-kde-shortcuts" || { echo 'Aether: KDE shortcut provisioning failed; pending for next login.' >&2; exit 1; }
         rm -f "$state/kde-appearance.pending"
         exit 0
     fi
