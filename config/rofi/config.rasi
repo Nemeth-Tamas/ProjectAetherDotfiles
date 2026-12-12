@@ -1,7 +1,7 @@
 configuration {
     show-icons: true;
     icon-theme: "Papirus-Dark";
-    modes: "drun,window,filebrowser,ssh,run,calc";
+    modes: "drun,window,filebrowser,ssh,run";
     terminal: "kitty";
     ssh-command: "{terminal} -e {ssh-client} {host}";
     run-shell-command: "{terminal} -e {cmd}";
@@ -14,10 +14,9 @@ configuration {
     kb-element-next: "";
     kb-element-prev: "";
     kb-row-tab: "";
-    kb-mode-next: "Tab,Control+Tab,Shift+Right";
-    kb-mode-previous: "ISO_Left_Tab,Control+ISO_Left_Tab,Shift+Left";
+    kb-mode-next: "Tab,Control+Tab";
+    kb-mode-previous: "ISO_Left_Tab,Control+ISO_Left_Tab";
     disable-history: true;
-    entry { max-history: 0; }
     filebrowser {
         directories-first: true;
         show-hidden: false;
@@ -38,6 +37,7 @@ configuration {
 }
 window {
     width: 720px;
+    height: 550px;
     location: center;
     anchor: center;
     background-color: @aether-bg;
@@ -58,8 +58,8 @@ inputbar {
     spacing: 14px;
 }
 prompt { text-color: @aether-accent; vertical-align: 0.5; }
-entry { placeholder: "Search..."; placeholder-color: @aether-muted; vertical-align: 0.5; }
-listview { lines: 8; spacing: 5px; scrollbar: false; fixed-height: false; }
+entry { max-history: 0; placeholder: "Search..."; placeholder-color: @aether-muted; vertical-align: 0.5; }
+listview { lines: 7; spacing: 5px; scrollbar: false; fixed-height: true; dynamic: false; }
 element { padding: 10px 12px; border-radius: 10px; spacing: 12px; children: [ element-icon, element-text ]; }
 element normal.normal, element alternate.normal { background-color: transparent; text-color: @aether-fg; }
 element selected.normal { background-color: @aether-selected; text-color: @aether-fg; }
@@ -84,7 +84,7 @@ button selected.normal {
     text-color: @aether-fg;
 }
 textbox-hint {
-    str: "Tab / Shift+Tab: modes   |   Enter: open   |   Esc: close";
+    str: "Tab: mode   |   Ctrl+U: clear   |   Enter: open   |   Esc: close";
     text-color: @aether-muted;
     horizontal-align: 0.5;
     font: "JetBrainsMono Nerd Font 10";
