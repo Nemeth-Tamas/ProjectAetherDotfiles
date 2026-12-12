@@ -5,6 +5,8 @@ hyprpolkitagent
 waybar
 rofi
 rofi-calc
+rofi-emoji
+cliphist
 swaync
 thunar
 gvfs
