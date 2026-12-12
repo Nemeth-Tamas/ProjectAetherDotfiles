@@ -134,25 +134,25 @@ sudo systemctl stop docker
 
 ## Update and maintenance commands
 
-From the repository directory:
+For everyday updates, run this from the repository directory:
 
 ```bash
-git pull --ff-only origin main
-./update.sh --system
-./update.sh --desktop
-./update.sh --apps
-./update.sh --help
+./update.sh
 ```
+
+If you are upgrading from the older updater, run `git pull --ff-only origin main` once first.
 
 | Command | Behavior |
 | --- | --- |
-| `./update.sh` | Same as --system |
+| `./update.sh` or `./update.sh --all` | Pull main, upgrade official packages, redeploy the saved desktop profile, then update engineering apps and review AUR packages |
 | `./update.sh --system` | Full official Arch upgrade via sudo pacman -Syu |
 | `./update.sh --desktop` | Fast-forward main, read saved profile and reapply bootstrap (includes full Pacman upgrade) |
 | `./update.sh --apps` | Fast-forward main, install official app updates and review AUR updates |
 | `./update.sh --help` | Show available commands |
 
-The updater accepts one mode at a time. Review upstream changes before deployment; never use partial Arch upgrades. If Git has conflicting local changes, resolve them before proceeding. After kernel upgrades, reboot at a convenient time. Desktop startup configuration and service changes may require logout/login or reboot.
+The default full update preserves the saved profile, locale and keyboard. It runs the existing desktop and application installers in order, so both retain their full Pacman upgrade steps, backups and normal confirmation behavior. AUR recipes still require manual review, and declining a build or a failed installation prevents a complete-success message. The updater stops on errors; completed stages are not automatically rolled back.
+
+Review upstream changes before deployment; never use partial Arch upgrades. If Git has conflicting local changes, resolve them before proceeding. After kernel upgrades, reboot at a convenient time. Desktop startup configuration and service changes may require logout/login or reboot. No automatic reboot is performed.
 
 ## Desktop, shortcuts and wallpaper
 
