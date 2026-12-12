@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Switch Windows
+Comment=Search open windows
+Exec=rofi -show window -replace
+Icon=preferences-system-windows
+Terminal=false
+Categories=Utility;
+Keywords=window;switch;
