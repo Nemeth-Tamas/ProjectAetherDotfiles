@@ -53,12 +53,18 @@ Layouts are selected per workspace for the current session; persistence across r
 | --- | --- |
 | Ctrl + Left | Move cursor backward by one word |
 | Ctrl + Right | Move cursor forward by one word |
+| Delete | Delete character after cursor |
+| Home / End | Jump to beginning / end of command line |
 
 These bindings are implemented in Zsh's line editor (Emacs and vi insert keymaps), not globally in Kitty. Full-screen terminal applications and remote shells retain their own keybindings.
 
 ## Kitty transparency
 
 Kitty defaults to 68% background opacity, with fully opaque text. In a newly opened Kitty window, use Ctrl + Shift + A followed by M to increase opacity, or Ctrl + Shift + A followed by L to decrease opacity (Kitty's built-in shortcuts). Existing windows must be reopened once to enable dynamic opacity.
+
+## Power actions
+
+Open Super + D and search for **Shut down** or **Restart**. Both appear as normal desktop entries and require an explicit second selection in the confirmation dialog. Cancel is selected by default. Escape or Enter on Cancel does nothing. Save your work before selecting the action.
 
 ## Session and screenshots
 

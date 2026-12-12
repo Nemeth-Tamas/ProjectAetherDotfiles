@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Shut down
+Comment=Confirm before shutting down the workstation
+Exec=/bin/bash "@POWER_MENU@" shutdown
+Icon=system-shutdown
+Terminal=false
+Categories=System;
+Keywords=power;shutdown;

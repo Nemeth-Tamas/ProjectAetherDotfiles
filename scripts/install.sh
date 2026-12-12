@@ -73,6 +73,14 @@ if [[ "$profile" == bare-metal ]]; then
     deploy "$repo/config/waybar/config.jsonc" "$config_home/waybar/config.jsonc" waybar/config.jsonc
     deploy "$repo/config/waybar/style.css" "$config_home/waybar/style.css" waybar/style.css
     deploy "$repo/config/rofi/config.rasi" "$config_home/rofi/config.rasi" rofi/config.rasi
+    deploy "$repo/config/rofi/confirm.rasi" "$config_home/rofi/confirm.rasi" rofi/confirm.rasi
+    deploy "$repo/config/aether/power-menu.sh" "$HOME/.local/bin/aether-power-menu" aether/power-menu.sh
+    chmod 755 "$HOME/.local/bin/aether-power-menu"
+    data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+    for action in shutdown reboot; do
+        sed "s|@POWER_MENU@|$HOME/.local/bin/aether-power-menu|g" "$repo/config/desktop/aether-$action.desktop" > "$tmp/aether-$action.desktop"
+        deploy "$tmp/aether-$action.desktop" "$data_home/applications/aether-$action.desktop" "applications/aether-$action.desktop"
+    done
     deploy "$repo/config/swayosd/style.css" "$config_home/swayosd/style.css" swayosd/style.css
     deploy "$repo/config/hypr/hypridle.conf" "$config_home/hypr/hypridle.conf" hypr/hypridle.conf
     deploy "$repo/config/aether/idle-suspend.sh" "$HOME/.local/bin/aether-idle-suspend" aether/idle-suspend.sh

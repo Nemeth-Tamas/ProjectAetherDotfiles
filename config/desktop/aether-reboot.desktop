@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Restart
+Comment=Confirm before restarting the workstation
+Exec=/bin/bash "@POWER_MENU@" reboot
+Icon=system-reboot
+Terminal=false
+Categories=System;
+Keywords=power;reboot;

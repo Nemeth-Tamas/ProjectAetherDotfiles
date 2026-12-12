@@ -13,6 +13,37 @@ eval "$(starship init zsh)"
 # Ctrl+Left/Right: word-wise command-line navigation in Kitty and other xterm-compatible terminals.
 for aether_keymap in emacs viins; do
     bindkey -M "$aether_keymap" $'\e[1;5D' backward-word
-    bindkey -M "$aether_keymap" $'\e[1;5C' forward-word
+    bindkey -M "$aether_keymap" 
+done
+unset aether_keymap
+\e[1;5C' forward-word
+    bindkey -M "$aether_keymap" 
+done
+unset aether_keymap
+\e[3~' delete-char
+    bindkey -M "$aether_keymap" 
+done
+unset aether_keymap
+\e[H' beginning-of-line
+    bindkey -M "$aether_keymap" 
+done
+unset aether_keymap
+\e[F' end-of-line
+    bindkey -M "$aether_keymap" 
+done
+unset aether_keymap
+\eOH' beginning-of-line
+    bindkey -M "$aether_keymap" 
+done
+unset aether_keymap
+\eOF' end-of-line
+    bindkey -M "$aether_keymap" 
+done
+unset aether_keymap
+\e[1~' beginning-of-line
+    bindkey -M "$aether_keymap" 
+done
+unset aether_keymap
+\e[4~' end-of-line
 done
 unset aether_keymap

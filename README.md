@@ -8,6 +8,7 @@ Project Aether separates the desktop, engineering applications, and ongoing upda
 
 - **[Full keyboard shortcuts and Waybar controls](docs/keyboard-shortcuts.md)**
 - [Btrfs snapshots and recovery](docs/recovery.md)
+- [Router lab preparation and physical acceptance](docs/router-lab.md)
 - [Hyprland configuration (Lua)](config/hypr/hyprland.lua)
 - [Package manifests](packages/)
 - [GitHub Actions](https://github.com/Nemeth-Tamas/ProjectAetherDotfiles/actions)
@@ -167,6 +168,15 @@ bash scripts/set-wallpaper.sh ~/Pictures/Wallpapers/tokyo-rain.jpg
 
 The script saves a local PNG, persists your selection across bootstrap runs and updates the staged SDDM background when present. Log out and back in to reload it. Third-party photos are intentionally not bundled.
 
+### Rofi power actions
+
+Press Super + D and search for Shut down or Restart. Each opens a themed confirmation menu, with Cancel selected by default. The script uses systemd's normal authorization and inhibitors, and never forces shutdown. The managed entries are installed in the user's applications directory. The script can also be opened from a graphical terminal:
+
+```bash
+bash ~/.local/bin/aether-power-menu shutdown
+bash ~/.local/bin/aether-power-menu reboot
+```
+
 ### Login screen
 
 The bare-metal installer stages the Aether SDDM theme without enabling it. From Kitty on the graphical desktop, preview it:
@@ -289,6 +299,15 @@ nmcli device status
 ```
 
 The intended trusted-LAN configuration is password SSH, MaxAuthTries 20, and no root login. Use strong unique passwords and restrict access to trusted networks; do not expose password SSH to the Internet. Host-specific settings and secrets belong outside this public repository.
+
+## Physical acceptance and lab preparation
+
+```bash
+bash scripts/check-workstation.sh
+bash tests/test-power-menu.sh
+```
+
+The report reads power state, snapshot metadata and EFI archive integrity, plus interface and tool inventory. It does not change networking, sleep, or shut down. The power menu test mocks both Rofi and systemctl; it never performs real power actions. See the [physical test and router lab guide](docs/router-lab.md).
 
 ## Tests and troubleshooting
 

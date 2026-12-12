@@ -1,25 +1,47 @@
 configuration {
     show-icons: true;
+    icon-theme: "Papirus-Dark";
+    display-drun: "Applications";
 }
 * {
     aether-bg: #1a1b26;
+    aether-panel: #24283b;
     aether-fg: #c0caf5;
+    aether-muted: #a9b1d6;
+    aether-accent: #7aa2f7;
     aether-selected: #33467c;
     background-color: transparent;
     text-color: @aether-fg;
+    font: "JetBrainsMono Nerd Font 12";
 }
 window {
-    width: 480px;
+    width: 580px;
+    location: center;
+    anchor: center;
     background-color: @aether-bg;
     border: 2px;
-    border-color: #7aa2f7;
-    border-radius: 12px;
-    padding: 12px;
+    border-color: @aether-accent;
+    border-radius: 20px;
+    padding: 18px;
 }
-mainbox { spacing: 10px; }
-inputbar { children: [prompt, entry]; spacing: 10px; padding: 8px; }
-listview { lines: 7; spacing: 4px; }
-element { padding: 8px; border-radius: 6px; }
-element selected { background-color: @aether-selected; }
-element-icon { size: 24px; }
-element-text { background-color: transparent; text-color: inherit; }
+mainbox {
+    spacing: 14px;
+    children: [ inputbar, listview, message ];
+}
+inputbar {
+    children: [ prompt, entry ];
+    background-color: @aether-panel;
+    border-radius: 12px;
+    padding: 13px;
+    spacing: 14px;
+}
+prompt { text-color: @aether-accent; vertical-align: 0.5; }
+entry { placeholder: "Search..."; placeholder-color: @aether-muted; vertical-align: 0.5; }
+listview { lines: 8; spacing: 5px; scrollbar: false; fixed-height: false; }
+element { padding: 10px 12px; border-radius: 10px; spacing: 12px; children: [ element-icon, element-text ]; }
+element normal.normal, element alternate.normal { background-color: transparent; text-color: @aether-fg; }
+element selected.normal { background-color: @aether-selected; text-color: @aether-fg; }
+element-icon { size: 28px; vertical-align: 0.5; }
+element-text { background-color: transparent; text-color: inherit; vertical-align: 0.5; }
+message { padding: 6px; }
+textbox { text-color: @aether-muted; }
