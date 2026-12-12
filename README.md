@@ -168,6 +168,10 @@ bash scripts/set-wallpaper.sh ~/Pictures/Wallpapers/tokyo-rain.jpg
 
 The script saves a local PNG, persists your selection across bootstrap runs and updates the staged SDDM background when present. Log out and back in to reload it. Third-party photos are intentionally not bundled.
 
+### Aether Command Center
+
+Super + D or the Arch icon opens the launcher. Click a tab or press Tab / Shift + Tab to switch between Apps, Windows, Files, SSH, Run and Calc. Search for the mode by its shortcut name from Apps if preferred. The calculator uses the official Arch rofi-calc package. See [Command Center shortcuts](docs/keyboard-shortcuts.md#aether-command-center).
+
 ### Rofi power actions
 
 Press Super + D and search for Shut down or Restart. Each opens a themed confirmation menu, with Cancel selected by default. The script uses systemd's normal authorization and inhibitors, and never forces shutdown. The managed entries are installed in the user's applications directory. The script can also be opened from a graphical terminal:
