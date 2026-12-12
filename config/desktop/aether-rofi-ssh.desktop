@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SSH Connections
+Comment=Connect to saved SSH hosts
+Exec=rofi -show ssh -replace
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;
+Keywords=ssh;remote;server;
