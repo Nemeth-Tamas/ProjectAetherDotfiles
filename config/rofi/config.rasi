@@ -1,7 +1,29 @@
 configuration {
     show-icons: true;
     icon-theme: "Papirus-Dark";
-    display-drun: "Applications";
+    modes: "drun,window,filebrowser,ssh,run,calc";
+    terminal: "kitty";
+    ssh-command: "{terminal} -e {ssh-client} {host}";
+    run-shell-command: "{terminal} -e {cmd}";
+    display-drun: "Apps";
+    display-window: "Windows";
+    display-filebrowser: "Files";
+    display-ssh: "SSH";
+    display-run: "Run";
+    display-calc: "Calc";
+    kb-element-next: "";
+    kb-element-prev: "";
+    kb-row-tab: "";
+    kb-mode-next: "Tab,Control+Tab,Shift+Right";
+    kb-mode-previous: "ISO_Left_Tab,Control+ISO_Left_Tab,Shift+Left";
+    disable-history: true;
+    entry { max-history: 0; }
+    filebrowser {
+        directories-first: true;
+        show-hidden: false;
+        sorting-method: "name";
+        command: "xdg-open";
+    }
 }
 * {
     aether-bg: #1a1b26;
@@ -15,7 +37,7 @@ configuration {
     font: "JetBrainsMono Nerd Font 12";
 }
 window {
-    width: 580px;
+    width: 720px;
     location: center;
     anchor: center;
     background-color: @aether-bg;
@@ -26,7 +48,7 @@ window {
 }
 mainbox {
     spacing: 14px;
-    children: [ inputbar, listview, message ];
+    children: [ inputbar, mode-switcher, listview, message, textbox-hint ];
 }
 inputbar {
     children: [ prompt, entry ];
@@ -45,3 +67,26 @@ element-icon { size: 28px; vertical-align: 0.5; }
 element-text { background-color: transparent; text-color: inherit; vertical-align: 0.5; }
 message { padding: 6px; }
 textbox { text-color: @aether-muted; }
+
+mode-switcher {
+    orientation: horizontal;
+    spacing: 5px;
+}
+button {
+    background-color: @aether-panel;
+    text-color: @aether-muted;
+    border-radius: 8px;
+    padding: 8px 4px;
+    horizontal-align: 0.5;
+}
+button selected.normal {
+    background-color: @aether-selected;
+    text-color: @aether-fg;
+}
+textbox-hint {
+    str: "Tab / Shift+Tab: modes   |   Enter: open   |   Esc: close";
+    text-color: @aether-muted;
+    horizontal-align: 0.5;
+    font: "JetBrainsMono Nerd Font 10";
+    padding: 4px;
+}
