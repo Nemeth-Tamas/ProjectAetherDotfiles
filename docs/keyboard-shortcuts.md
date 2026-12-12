@@ -161,7 +161,7 @@ hyprctl reload
 
 Edit the repository's `config/hypr/hyprland.lua` to change bindings, then deploy with the bootstrap. The installed file is normally `~/.config/hypr/hyprland.lua`. Local edits to managed files are backed up and may be replaced during deployment.
 
-There are currently no custom workspace 10 or KDE bindings defined by Aether. Application-specific shortcuts remain controlled by the applications themselves.
+There is currently no custom workspace 10 binding. Application-specific shortcuts remain controlled by the applications themselves.
 
 ## KDE Plasma VM shortcuts
 
@@ -170,7 +170,7 @@ The KDE profile provisions these native shortcuts at graphical login or desktop 
 | Shortcut | KDE action |
 | --- | --- |
 | Super + Enter | Kitty |
-| Super + D | KRunner (temporary Command Center until Aether Rofi integration) |
+| Super + D | Aether Command Center (Rofi) |
 | Super + E | Dolphin |
 | Super + B | Firefox |
 | Super + Q | Close window |
@@ -190,4 +190,4 @@ The KDE profile provisions these native shortcuts at graphical login or desktop 
 | Super + Shift + 1–9 | Move active window to virtual desktop |
 | Print Screen | Spectacle area capture to clipboard |
 
-KDE-specific shortcuts: Alt+Tab remains an alternative to window cycling; Meta+W opens Overview; Meta+G opens Grid View; Alt+F2 opens KRunner where available. KDE's native tiling is not Hyprland's dynamic layout engine: pane swapping, fixed-pixel resize and layout cycling are not identical. Modifier and number-row mappings use Qt logical keys and need keyboard-layout and Hyper-V host interception testing. All new mappings are pending real VM acceptance.
+KDE-specific shortcuts: Alt+Tab remains an alternative to window cycling; Meta+W opens Overview; Meta+G opens Grid View; Alt+F2 opens KRunner where available. KDE's native tiling is not Hyprland's dynamic layout engine: pane swapping, fixed-pixel resize and layout cycling are not identical. Modifier and number-row mappings use Qt logical keys and need keyboard-layout and Hyper-V host interception testing. Initial VM testing passed most shortcuts; moving windows between numbered desktops remains unresolved. The KDE Command Center shares the Rofi theme and Apps, Files, SSH and Run modes; use Switch Windows to open KDE Overview. KDE uses native Klipper rather than Aether's separate persistent clipboard watcher. Search Apps for Calculator and the shared engineering actions.

@@ -180,9 +180,9 @@ The script saves a local PNG, persists your selection across bootstrap runs and 
 
 ### Aether Command Center
 
-Super + D or the Arch icon opens the launcher. Click a tab or press Tab / Shift + Tab to switch between Apps, Windows, Files, SSH and Run. Calculator opens separately. Search for the mode by its shortcut name from Apps if preferred. Search Apps for Find Files, Git Projects, Serial Console, Web Search, Quick Links, System Tools, Emoji Picker and Clipboard History. The calculator, emoji and clipboard tools use official Arch packages. Ordinary clipboard text is persisted locally (not encrypted); marked-sensitive entries are skipped. Use Clear Clipboard History to clear it. See [Command Center shortcuts](docs/keyboard-shortcuts.md#aether-command-center).
+Super + D opens the launcher in both profiles (the Arch icon also opens it in Hyprland). Click a tab or press Tab / Shift + Tab to switch between Apps, Windows, Files, SSH and Run. Calculator opens separately. Search for the mode by its shortcut name from Apps if preferred. Search Apps for Find Files, Git Projects, Serial Console, Web Search, Quick Links, System Tools, Emoji Picker and Clipboard History. On KDE, Rofi exposes Apps, Files, SSH and Run; Switch Windows opens native Overview instead of Rofi's compositor-specific window mode, and clipboard history is handled by native Klipper. The calculator, emoji and clipboard tools use official Arch packages. Ordinary clipboard text is persisted locally (not encrypted); marked-sensitive entries are skipped. Use Clear Clipboard History to clear it. See [Command Center shortcuts](docs/keyboard-shortcuts.md#aether-command-center).
 
-Clipboard watcher status and manual start/stop (from the graphical session):
+Hyprland clipboard watcher status and manual start/stop (from the graphical session):
 
 ```bash
 systemctl --user status aether-clipboard.service

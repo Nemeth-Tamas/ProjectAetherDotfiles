@@ -36,7 +36,7 @@ def mappings():
 
 LAUNCHERS = [
     ("terminal", "Aether Terminal", "kitty", "utilities-terminal", META | RETURN),
-    ("command-center", "Aether Command Center", "krunner", "system-search", META | ord("D")),
+    ("command-center", "Aether Command Center", "rofi -show drun", "system-search", META | ord("D")),
     ("files", "Aether Files", "dolphin", "system-file-manager", META | ord("E")),
     ("browser", "Aether Browser", "firefox", "web-browser", META | ord("B")),
     ("screenshot", "Aether Area Screenshot", "spectacle -r -b -c", "spectacle", PRINT),

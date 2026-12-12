@@ -3,14 +3,10 @@ hyprpaper
 hyprlock
 hyprpolkitagent
 waybar
-rofi
-rofi-calc
-rofi-emoji
 cliphist
 swaync
 thunar
 gvfs
-wl-clipboard
 grim
 slurp
 xdg-desktop-portal-hyprland

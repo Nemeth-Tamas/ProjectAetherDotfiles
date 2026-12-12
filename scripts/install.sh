@@ -63,6 +63,43 @@ if [[ -f "$config_home/aether/wallpaper.png" ]]; then
 fi
 bash "$repo/scripts/prepare-wallpaper.sh"
 
+echo '=== SHARED COMMAND CENTER ==='
+tmp=$(mktemp -d)
+data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+if [[ "$profile" == vm ]]; then
+    # KWin Wayland does not universally expose Rofi's window-management protocol.
+    sed 's/modes: "drun,window,filebrowser,ssh,run";/modes: "drun,filebrowser,ssh,run";/' "$repo/config/rofi/config.rasi" > "$tmp/rofi.rasi"
+    deploy "$tmp/rofi.rasi" "$config_home/rofi/config.rasi" rofi/config.rasi
+else
+    deploy "$repo/config/rofi/config.rasi" "$config_home/rofi/config.rasi" rofi/config.rasi
+fi
+deploy "$repo/config/rofi/confirm.rasi" "$config_home/rofi/confirm.rasi" rofi/confirm.rasi
+deploy "$repo/config/aether/power-menu.sh" "$HOME/.local/bin/aether-power-menu" aether/power-menu.sh
+chmod 755 "$HOME/.local/bin/aether-power-menu"
+for action in shutdown reboot; do
+    sed "s|@POWER_MENU@|$HOME/.local/bin/aether-power-menu|g" "$repo/config/desktop/aether-$action.desktop" > "$tmp/aether-$action.desktop"
+    deploy "$tmp/aether-$action.desktop" "$data_home/applications/aether-$action.desktop" "applications/aether-$action.desktop"
+done
+for mode in filebrowser ssh run calc; do
+    deploy "$repo/config/desktop/aether-rofi-$mode.desktop" "$data_home/applications/aether-rofi-$mode.desktop" "applications/aether-rofi-$mode.desktop"
+done
+if [[ "$profile" == bare-metal ]]; then
+    deploy "$repo/config/desktop/aether-rofi-window.desktop" "$data_home/applications/aether-rofi-window.desktop" applications/aether-rofi-window.desktop
+else
+    printf '[Desktop Entry]\nType=Application\nName=Switch Windows\nComment=Search windows using KDE Overview\nExec=qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut Overview\nIcon=preferences-system-windows\nTerminal=false\nCategories=Utility;\n' > "$tmp/aether-rofi-window.desktop"
+    deploy "$tmp/aether-rofi-window.desktop" "$data_home/applications/aether-rofi-window.desktop" applications/aether-rofi-window.desktop
+fi
+deploy "$repo/config/aether/tools.sh" "$HOME/.local/bin/aether-tools" aether/tools.sh
+chmod 755 "$HOME/.local/bin/aether-tools"
+while IFS='|' read -r action name comment icon; do
+    [[ -n "$action" ]] || continue
+    # KDE has native Klipper; avoid running two persistent history watchers.
+    if [[ "$profile" == vm && "$action" == clipboard* ]]; then continue; fi
+    printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=/bin/bash "%s" %s\nIcon=%s\nTerminal=false\nCategories=Utility;\n' "$name" "$comment" "$HOME/.local/bin/aether-tools" "$action" "$icon" > "$tmp/aether-$action.desktop"
+    deploy "$tmp/aether-$action.desktop" "$data_home/applications/aether-$action.desktop" "applications/aether-$action.desktop"
+done < "$repo/config/desktop/command-center.txt"
+rm -rf "$tmp"
+
 if [[ "$profile" == bare-metal ]]; then
     tmp=$(mktemp -d)
     sed "s/@KEYBOARD@/$keyboard/g" "$repo/config/hypr/hyprland.lua" > "$tmp/hyprland.lua"
@@ -73,26 +110,7 @@ if [[ "$profile" == bare-metal ]]; then
     deploy "$tmp/hyprpaper.conf" "$config_home/hypr/hyprpaper.conf" hypr/hyprpaper.conf
     deploy "$repo/config/waybar/config.jsonc" "$config_home/waybar/config.jsonc" waybar/config.jsonc
     deploy "$repo/config/waybar/style.css" "$config_home/waybar/style.css" waybar/style.css
-    deploy "$repo/config/rofi/config.rasi" "$config_home/rofi/config.rasi" rofi/config.rasi
-    deploy "$repo/config/rofi/confirm.rasi" "$config_home/rofi/confirm.rasi" rofi/confirm.rasi
-    deploy "$repo/config/aether/power-menu.sh" "$HOME/.local/bin/aether-power-menu" aether/power-menu.sh
-    chmod 755 "$HOME/.local/bin/aether-power-menu"
-    data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-    for action in shutdown reboot; do
-        sed "s|@POWER_MENU@|$HOME/.local/bin/aether-power-menu|g" "$repo/config/desktop/aether-$action.desktop" > "$tmp/aether-$action.desktop"
-        deploy "$tmp/aether-$action.desktop" "$data_home/applications/aether-$action.desktop" "applications/aether-$action.desktop"
-    done
-    for mode in window filebrowser ssh run calc; do
-        deploy "$repo/config/desktop/aether-rofi-$mode.desktop" "$data_home/applications/aether-rofi-$mode.desktop" "applications/aether-rofi-$mode.desktop"
-    done
-    deploy "$repo/config/aether/tools.sh" "$HOME/.local/bin/aether-tools" aether/tools.sh
-    chmod 755 "$HOME/.local/bin/aether-tools"
     deploy "$repo/config/aether/aether-clipboard.service" "$config_home/systemd/user/aether-clipboard.service" systemd/user/aether-clipboard.service
-    while IFS='|' read -r action name comment icon; do
-        [[ -n "$action" ]] || continue
-        printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=/bin/bash "%s" %s\nIcon=%s\nTerminal=false\nCategories=Utility;\n' "$name" "$comment" "$HOME/.local/bin/aether-tools" "$action" "$icon" > "$tmp/aether-$action.desktop"
-        deploy "$tmp/aether-$action.desktop" "$data_home/applications/aether-$action.desktop" "applications/aether-$action.desktop"
-    done < "$repo/config/desktop/command-center.txt"
     systemctl --user daemon-reload || true
     if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
         systemctl --user import-environment WAYLAND_DISPLAY

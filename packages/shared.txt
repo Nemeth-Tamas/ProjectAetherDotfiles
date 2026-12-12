@@ -46,3 +46,7 @@ librsvg
 curl
 imagemagick
 qt6-declarative
+rofi
+rofi-calc
+rofi-emoji
+wl-clipboard
