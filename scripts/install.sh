@@ -56,17 +56,18 @@ deploy "$repo/config/starship.toml" "$config_home/starship.toml" starship.toml
 deploy "$repo/config/zshrc" "$HOME/.zshrc" zshrc
 sudo chsh -s /usr/bin/zsh "$USER"
 
+echo '=== SHARED WALLPAPER ==='
+if [[ -f "$config_home/aether/wallpaper.png" ]]; then
+    mkdir -p "$backup/aether"
+    cp -a "$config_home/aether/wallpaper.png" "$backup/aether/wallpaper.png"
+fi
+bash "$repo/scripts/prepare-wallpaper.sh"
+
 if [[ "$profile" == bare-metal ]]; then
     tmp=$(mktemp -d)
     sed "s/@KEYBOARD@/$keyboard/g" "$repo/config/hypr/hyprland.lua" > "$tmp/hyprland.lua"
     deploy "$tmp/hyprland.lua" "$config_home/hypr/hyprland.lua" hypr/hyprland.lua
     deploy "$repo/config/hypr/hyprlock.conf" "$config_home/hypr/hyprlock.conf" hypr/hyprlock.conf
-    rsvg-convert "$repo/config/wallpaper.svg" -o "$tmp/wallpaper.png"
-    if [[ -f "$config_home/aether/wallpaper-custom.png" ]]; then
-        deploy "$config_home/aether/wallpaper-custom.png" "$config_home/aether/wallpaper.png" aether/wallpaper.png
-    else
-        deploy "$tmp/wallpaper.png" "$config_home/aether/wallpaper.png" aether/wallpaper.png
-    fi
     # Hyprpaper expands ~; use a quoted absolute path for non-default XDG_CONFIG_HOME.
     printf 'wallpaper {\n    monitor =\n    path = %s\n    fit_mode = cover\n}\n' "$config_home/aether/wallpaper.png" > "$tmp/hyprpaper.conf"
     deploy "$tmp/hyprpaper.conf" "$config_home/hypr/hyprpaper.conf" hypr/hyprpaper.conf
@@ -108,11 +109,31 @@ if [[ "$profile" == bare-metal ]]; then
         sed "s|@COLOR_SCHEME@|$config_home/qt${qtver}ct/colors/tokyo-night.conf|g" "$repo/config/qt${qtver}ct/qt${qtver}ct.conf" > "$tmp/qt${qtver}ct.conf"
         deploy "$tmp/qt${qtver}ct.conf" "$config_home/qt${qtver}ct/qt${qtver}ct.conf" "qt${qtver}ct/qt${qtver}ct.conf"
     done
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        hyprctl hyprpaper wallpaper ",$config_home/aether/wallpaper.png,cover" || echo "Wallpaper refresh deferred to next Hyprland login."
+    fi
     bash "$repo/scripts/install-greeter.sh" --stage
     bash "$repo/scripts/install-system.sh"
     rm -rf "$tmp"
 else
-    echo 'KDE installed; Plasma theme and keyboard session validation deferred.'
+    echo '=== KDE APPEARANCE ==='
+    data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+    deploy "$repo/config/kde/AetherTokyoNight.colors" "$data_home/color-schemes/AetherTokyoNight.colors" color-schemes/AetherTokyoNight.colors
+    deploy "$repo/scripts/apply-kde-appearance.sh" "$HOME/.local/bin/aether-kde-appearance" aether/kde-appearance.sh
+    chmod 755 "$HOME/.local/bin/aether-kde-appearance"
+    tmp=$(mktemp -d)
+    printf '[Desktop Entry]\nType=Application\nName=Aether Appearance\nExec=/bin/bash "%s"\nOnlyShowIn=KDE;\nTerminal=false\n' "$HOME/.local/bin/aether-kde-appearance" > "$tmp/aether-appearance.desktop"
+    deploy "$tmp/aether-appearance.desktop" "$config_home/autostart/aether-appearance.desktop" autostart/aether-appearance.desktop
+    rm -rf "$tmp"
+    for f in kdeglobals plasma-org.kde.plasma.desktop-appletsrc; do
+        if [[ -f "$config_home/$f" ]]; then cp -a "$config_home/$f" "$backup/$f"; fi
+    done
+    touch "$state/kde-appearance.pending"
+    if [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* && -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
+        bash "$HOME/.local/bin/aether-kde-appearance" || echo 'KDE appearance pending; will retry next login.'
+    else
+        echo 'KDE appearance staged for next graphical login.'
+    fi
     if command -v kwriteconfig6 >/dev/null; then
         kwriteconfig6 --file kxkbrc --group Layout --key Use true
         kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$keyboard"
