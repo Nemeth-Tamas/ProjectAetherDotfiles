@@ -24,7 +24,7 @@ Project Aether separates the desktop, engineering applications, and ongoing upda
 | Shell | Zsh, Starship, Kitty, history/completion autosuggestions, selectable completion menu, syntax highlighting, modern CLI utilities |
 | Networking | NetworkManager, SSH, Wireshark, serial and router-lab tools |
 | Development | Git, compilers, Rustup, Python, Node.js, containers, Antigravity IDE (AUR) |
-| Credentials | GNOME Keyring / Secret Service, Seahorse, optional 1Password and CLI |
+| Credentials | Hyprland: GNOME Keyring / Seahorse; KDE: KWallet / KWalletManager; optional 1Password and CLI |
 | Laptop power | External-power stay-awake policy; automatic battery power-saver, brightness cap and idle suspend |
 | Recovery | Root-only Btrfs snapshots with matching EFI archives, when the expected layout is present |
 
@@ -260,6 +260,14 @@ If Antigravity cannot detect the keyring, fully quit the application and set its
 
 Merge that property into any existing JSON rather than discarding other settings. Restart the IDE. If the keyring is still locked or missing, inspect it using Seahorse. Never use the plaintext basic password-store fallback.
 
+### KDE credentials
+
+The KDE manifest installs KWallet PAM integration, KWalletManager and libsecret. The native ksecretd provider was observed on the development VM. Initial wallet creation, automatic unlock and Antigravity credential persistence are still pending acceptance. Aether does not change PAM, generate wallet passwords, remove existing GNOME Keyring installations or use plaintext storage. Complete the wallet wizard when convenient; use a password-protected wallet if testing PAM unlock.
+
+## VM guest integration
+
+The KDE VM uses the Arch kernel's built-in Hyper-V support where available. No host configuration, extra guest daemon or laptop lid/power policy is installed by the VM profile. Optional guest file-copy/KVP integration and enhanced-session support are outside the current tested scope.
+
 ## Laptop power policy
 
 | Behavior | External power recognized by UPower | Battery |
@@ -292,7 +300,7 @@ Manual profile selection persists until the next power-source transition. The ma
 
 ## Snapshots and recovery
 
-Snapshot provisioning is enabled only on the matching Btrfs layout: root subvolume @, /.snapshots mounted from @snapshots and a FAT EFI partition mounted at /boot. It is not enabled on arbitrary filesystems or the VM profile.
+Snapshot provisioning is enabled only on the matching Btrfs layout: root subvolume @, /.snapshots mounted from @snapshots and a FAT EFI partition mounted at /boot. Both desktop profiles use the same guarded snapshot installer. It is not enabled on arbitrary filesystems. VM snapshots are separate from host Hyper-V checkpoints; neither replaces off-device backups.
 
 | Type | Retention |
 | --- | --- |
@@ -379,7 +387,7 @@ docs/                 Keyboard shortcuts and recovery guide
 - Physical Arch base and first Hyprland desktop: working on Aether.
 - Rofi, hardware feedback and initial greeter rendering: physically verified.
 - Expanded Waybar, laptop power, snapshots and keyring integration: implemented; complete runtime acceptance pending.
-- KDE VM profile: package-level implementation; theme, keyring, guest integration and snapshot-based acceptance pending.
+- KDE VM profile: appearance, greeter, lock screen, shortcuts, command center and shared snapshot provisioning implemented. Window movement, credential unlock, guest enhancements, and clean-checkpoint acceptance remain open.
 - Full router-lab profiles, isolated DHCP/TFTP workflows and recovery tooling: planned.
 - SSH provisioning for new installations: pending.
 

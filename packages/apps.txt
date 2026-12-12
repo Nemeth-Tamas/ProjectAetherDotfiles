@@ -52,7 +52,6 @@ docker-compose
 podman
 # Everyday tools
 firefox
-gnome-keyring
 libsecret
 gnupg
 7zip

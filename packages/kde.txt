@@ -9,3 +9,7 @@ kscreen
 xdg-desktop-portal-kde
 python-dbus
 spectacle
+kwallet-pam
+kwalletmanager
+libsecret
+btrfs-progs

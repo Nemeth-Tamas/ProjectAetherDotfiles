@@ -29,8 +29,14 @@ sudo cp -a /etc/locale.gen "$backup/locale.gen"
 for f in /etc/locale.conf /etc/vconsole.conf; do
     if [[ -f "$f" ]]; then sudo cp -a "$f" "$backup/"; fi
 done
-sudo sed -i -E 's/^#(en_US.UTF-8|en_GB.UTF-8|hu_HU.UTF-8) UTF-8/\1 UTF-8/' /etc/locale.gen
+locale_tmp=$(mktemp)
+bash "$repo/scripts/normalize-locales.sh" /etc/locale.gen > "$locale_tmp"
+sudo install -m 644 "$locale_tmp" /etc/locale.gen
+rm -f "$locale_tmp"
 sudo locale-gen
+for required in en_US en_GB hu_HU; do
+    locale -a | grep -Fxq "$required.utf8" || { echo "Missing generated locale: $required" >&2; exit 1; }
+done
 sudo localectl set-locale "LANG=$locale"
 case "$keyboard" in gb) console=uk;; de) console=de-latin1;; *) console=$keyboard;; esac
 sudo localectl --no-convert set-keymap "$console"
@@ -158,6 +164,8 @@ else
         kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$keyboard"
     fi
 fi
+echo '=== SHARED SNAPSHOT PROVISIONING ==='
+bash "$repo/scripts/install-snapshots.sh"
 echo '=== SHARED SDDM GREETER ==='
 if [[ -f /etc/sddm.conf.d/90-aether-theme.conf ]]; then
     sudo cp -a /etc/sddm.conf.d/90-aether-theme.conf "$backup/90-aether-theme.conf"
