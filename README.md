@@ -18,7 +18,7 @@ Project Aether separates the desktop, engineering applications, and ongoing upda
 | Area | Implementation |
 | --- | --- |
 | Bare metal | Hyprland (Lua configuration), Waybar, Rofi, Hyprpaper, Hyprlock, Hypridle, SwayNC, SwayOSD |
-| Virtual machines | KDE Plasma with native Aether Tokyo Night palette, shared wallpaper, Papirus-Dark icons and Noto/JetBrains Mono fonts; further polish in progress |
+| Virtual machines | KDE Plasma with native Aether Tokyo Night palette, shared wallpaper, Papirus-Dark icons, Noto/JetBrains Mono fonts and a floating top panel; further polish in progress |
 | Appearance | Tokyo Night terminal, floating Waybar, Rofi and Qt palettes; complementary dark GTK theme, Papirus-Dark icons, Adwaita cursors |
 | Login | SDDM with optional custom Aether greeter |
 | Shell | Zsh, Starship, Kitty, history/completion autosuggestions, selectable completion menu, syntax highlighting, modern CLI utilities |
@@ -165,6 +165,8 @@ The bare-metal profile deploys Hyprland Lua configuration (targeting 0.57+). It 
 **Tokyo Night photo:** [Download the original wallpaper suggestion from Unsplash (2560 px)](https://images.unsplash.com/photo-1660477703315-516fe0575770?w=2560&q=95).
 
 Both desktop profiles automatically download and cache this photo during bootstrap and desktop updates. Existing custom PNG or JPEG wallpaper selections take priority. If the photo is unavailable, the bundled SVG is used until a later update can download it. KDE applies its native Aether color scheme and wallpaper in an active graphical session or at the next Plasma login; Hyprland uses its managed Hyprpaper configuration. No third-party photo is bundled.
+
+On KDE, bootstrap and desktop updates also configure a single existing panel as a 36-pixel floating top panel spanning the screen. Existing widgets and multi-panel layouts are preserved; no panels are created or removed. Plasma may temporarily unfloat the panel when a window is maximized.
 
 This is the photo link originally suggested during Aether's desktop setup. The photo is not bundled or downloaded automatically.
 

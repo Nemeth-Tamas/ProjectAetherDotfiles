@@ -21,11 +21,27 @@ kwriteconfig6 --notify --file kdeglobals --group General --key fixed "$mono_font
 echo 'KDE appearance: Papirus-Dark, Noto Sans and JetBrainsMono Nerd Font configured.'
 # Plasma shell may not yet be ready during autostart.
 for ((i=0;i<20;i++)); do
-    if plasma-apply-wallpaperimage "$config_home/aether/wallpaper.png"; then
+    if plasma-apply-wallpaperimage "$config_home/aether/wallpaper.png" &&
+       qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+           var existing = panels();
+           if (existing.length === 0) {
+               throw new Error("No Plasma panel available yet");
+           }
+           if (existing.length === 1) {
+               var p = existing[0];
+               p.location = "top";
+               p.height = 36;
+               p.floating = true;
+               p.lengthMode = "fill";
+           } else {
+               print("Aether: multiple panels detected; preserving custom layout.");
+           }
+       '; then
+        echo 'KDE appearance: single-panel geometry applied; multi-panel layouts left unchanged.'
         rm -f "$state/kde-appearance.pending"
         exit 0
     fi
     sleep 2
 done
-echo 'Aether: wallpaper application deferred until next Plasma login.' >&2
+echo 'Aether: wallpaper or panel application deferred until next Plasma login.' >&2
 exit 1
