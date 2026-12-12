@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Browse Files
+Comment=Navigate folders and open files
+Exec=rofi -show filebrowser -replace
+Icon=system-file-manager
+Terminal=false
+Categories=Utility;
+Keywords=file;folder;browser;
