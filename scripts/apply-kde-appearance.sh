@@ -19,6 +19,10 @@ for key in font menuFont toolBarFont; do
 done
 kwriteconfig6 --notify --file kdeglobals --group General --key fixed "$mono_font"
 echo 'KDE appearance: Papirus-Dark, Noto Sans and JetBrainsMono Nerd Font configured.'
+# Keep Plasma's native locker and authentication; change only its wallpaper.
+kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
+kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$config_home/aether/wallpaper.png"
+echo 'KDE appearance: native lock screen wallpaper configured.'
 # Plasma shell may not yet be ready during autostart.
 for ((i=0;i<20;i++)); do
     if plasma-apply-wallpaperimage "$config_home/aether/wallpaper.png" &&

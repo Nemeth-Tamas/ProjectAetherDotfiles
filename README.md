@@ -166,7 +166,7 @@ The bare-metal profile deploys Hyprland Lua configuration (targeting 0.57+). It 
 
 Both desktop profiles automatically download and cache this photo during bootstrap and desktop updates. Existing custom PNG or JPEG wallpaper selections take priority. If the photo is unavailable, the bundled SVG is used until a later update can download it. KDE applies its native Aether color scheme and wallpaper in an active graphical session or at the next Plasma login; Hyprland uses its managed Hyprpaper configuration. No third-party photo is bundled.
 
-On KDE, bootstrap and desktop updates also configure a single existing panel as a 36-pixel floating top panel spanning the screen. Existing widgets and multi-panel layouts are preserved; no panels are created or removed. Plasma may temporarily unfloat the panel when a window is maximized.
+On KDE, bootstrap and desktop updates also configure a single existing panel as a 36-pixel floating top panel spanning the screen. Existing widgets and multi-panel layouts are preserved; no panels are created or removed. Plasma may temporarily unfloat the panel when a window is maximized. The native KDE lock screen uses the shared Aether wallpaper; authentication and automatic locking policies are unchanged.
 
 This is the photo link originally suggested during Aether's desktop setup. The photo is not bundled or downloaded automatically.
 

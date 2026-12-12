@@ -124,7 +124,7 @@ else
     printf '[Desktop Entry]\nType=Application\nName=Aether Appearance\nExec=/bin/bash "%s"\nOnlyShowIn=KDE;\nTerminal=false\n' "$HOME/.local/bin/aether-kde-appearance" > "$tmp/aether-appearance.desktop"
     deploy "$tmp/aether-appearance.desktop" "$config_home/autostart/aether-appearance.desktop" autostart/aether-appearance.desktop
     rm -rf "$tmp"
-    for f in kdeglobals plasma-org.kde.plasma.desktop-appletsrc; do
+    for f in kdeglobals plasma-org.kde.plasma.desktop-appletsrc kscreenlockerrc; do
         if [[ -f "$config_home/$f" ]]; then cp -a "$config_home/$f" "$backup/$f"; fi
     done
     touch "$state/kde-appearance.pending"
