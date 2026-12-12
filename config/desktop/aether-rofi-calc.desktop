@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Comment=Calculate expressions and conversions
+Exec=rofi -show calc -replace
+Icon=accessories-calculator
+Terminal=false
+Categories=Utility;
+Keywords=calc;math;
