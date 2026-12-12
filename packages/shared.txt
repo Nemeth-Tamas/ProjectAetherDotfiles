@@ -45,3 +45,4 @@ xorg-server
 librsvg
 curl
 imagemagick
+qt6-declarative

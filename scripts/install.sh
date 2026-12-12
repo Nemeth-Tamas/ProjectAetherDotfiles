@@ -112,7 +112,6 @@ if [[ "$profile" == bare-metal ]]; then
     if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         hyprctl hyprpaper wallpaper ",$config_home/aether/wallpaper.png,cover" || echo "Wallpaper refresh deferred to next Hyprland login."
     fi
-    bash "$repo/scripts/install-greeter.sh" --stage
     bash "$repo/scripts/install-system.sh"
     rm -rf "$tmp"
 else
@@ -139,6 +138,12 @@ else
         kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$keyboard"
     fi
 fi
+echo '=== SHARED SDDM GREETER ==='
+if [[ -f /etc/sddm.conf.d/90-aether-theme.conf ]]; then
+    sudo cp -a /etc/sddm.conf.d/90-aether-theme.conf "$backup/90-aether-theme.conf"
+fi
+bash "$repo/scripts/install-greeter.sh" --stage
+bash "$repo/scripts/install-greeter.sh" --enable
 echo '=== SERVICES ==='
 # Preserve the existing network and SSH setup; never restart them over SSH.
 sudo systemctl enable NetworkManager.service sshd.service bluetooth.service

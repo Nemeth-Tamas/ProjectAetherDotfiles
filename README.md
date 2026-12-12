@@ -20,7 +20,7 @@ Project Aether separates the desktop, engineering applications, and ongoing upda
 | Bare metal | Hyprland (Lua configuration), Waybar, Rofi, Hyprpaper, Hyprlock, Hypridle, SwayNC, SwayOSD |
 | Virtual machines | KDE Plasma with native Aether Tokyo Night palette, shared wallpaper, Papirus-Dark icons, Noto/JetBrains Mono fonts and a floating top panel; further polish in progress |
 | Appearance | Tokyo Night terminal, floating Waybar, Rofi and Qt palettes; complementary dark GTK theme, Papirus-Dark icons, Adwaita cursors |
-| Login | SDDM with optional custom Aether greeter |
+| Login | Shared Aether SDDM greeter, automatically staged and enabled on both profiles |
 | Shell | Zsh, Starship, Kitty, history/completion autosuggestions, selectable completion menu, syntax highlighting, modern CLI utilities |
 | Networking | NetworkManager, SSH, Wireshark, serial and router-lab tools |
 | Development | Git, compilers, Rustup, Python, Node.js, containers, Antigravity IDE (AUR) |
@@ -202,13 +202,13 @@ bash ~/.local/bin/aether-power-menu reboot
 
 ### Login screen
 
-The bare-metal installer stages the Aether SDDM theme without enabling it. From Kitty on the graphical desktop, preview it:
+Both desktop profiles stage and enable the same Aether SDDM theme during bootstrap and desktop updates. The current session is not restarted; the theme takes effect at the next SDDM start. The shared wallpaper is copied to the greeter directory so it is readable before login. From Kitty on the graphical desktop, preview it:
 
 ```bash
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/aether
 ```
 
-Close the preview before enabling. Verify session selector, fields and controls. Test-mode does not validate real authentication or power actions.
+Close the preview when finished. Verify session selector, fields and controls. Test-mode does not validate real authentication or power actions. To stage or enable the theme manually:
 
 ```bash
 bash scripts/install-greeter.sh --stage
@@ -221,7 +221,7 @@ Log out and log back in after enabling. To remove the Aether theme override if n
 bash scripts/install-greeter.sh --disable
 ```
 
-Then reboot, or restart SDDM only after saving all graphical work. Restarting SDDM terminates graphical sessions. None of the greeter scripts restart SDDM automatically.
+Then reboot, or restart SDDM only after saving all graphical work. Restarting SDDM terminates graphical sessions. None of the greeter scripts restart SDDM automatically. The next desktop bootstrap or update will re-enable the managed theme.
 
 ### Desktop diagnostics
 
