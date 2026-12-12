@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Run Command
+Comment=Launch a command or executable
+Exec=rofi -show run -replace
+Icon=system-run
+Terminal=false
+Categories=Utility;
+Keywords=run;command;terminal;
