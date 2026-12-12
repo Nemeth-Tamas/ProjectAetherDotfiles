@@ -20,3 +20,21 @@ jobs:
         run: |
           bash tests/test-bootstrap.sh
           bash tests/test-power-menu.sh
+      - name: Zsh configuration regression
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsh
+          zsh -n config/zshrc
+          zsh -fc '
+            # Stub unrelated prompt/completion initialization.
+            starship() { :; }
+            compinit() { :; }
+            source config/zshrc
+            for keymap in emacs viins; do
+              [[ $(bindkey -M "$keymap" "\e[3~") == *" delete-char" ]] || exit 1
+              [[ $(bindkey -M "$keymap" "\e[1;5D") == *" backward-word" ]] || exit 1
+              [[ $(bindkey -M "$keymap" "\e[1;5C") == *" forward-word" ]] || exit 1
+              [[ $(bindkey -M "$keymap" "\e[H") == *" beginning-of-line" ]] || exit 1
+              [[ $(bindkey -M "$keymap" "\e[F") == *" end-of-line" ]] || exit 1
+            done
+          '
