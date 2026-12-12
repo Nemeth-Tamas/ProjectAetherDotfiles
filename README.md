@@ -170,7 +170,16 @@ The script saves a local PNG, persists your selection across bootstrap runs and 
 
 ### Aether Command Center
 
-Super + D or the Arch icon opens the launcher. Click a tab or press Tab / Shift + Tab to switch between Apps, Windows, Files, SSH, Run and Calc. Search for the mode by its shortcut name from Apps if preferred. The calculator uses the official Arch rofi-calc package. See [Command Center shortcuts](docs/keyboard-shortcuts.md#aether-command-center).
+Super + D or the Arch icon opens the launcher. Click a tab or press Tab / Shift + Tab to switch between Apps, Windows, Files, SSH and Run. Calculator opens separately. Search for the mode by its shortcut name from Apps if preferred. Search Apps for Find Files, Git Projects, Serial Console, Web Search, Quick Links, System Tools, Emoji Picker and Clipboard History. The calculator, emoji and clipboard tools use official Arch packages. Ordinary clipboard text is persisted locally (not encrypted); marked-sensitive entries are skipped. Use Clear Clipboard History to clear it. See [Command Center shortcuts](docs/keyboard-shortcuts.md#aether-command-center).
+
+Clipboard watcher status and manual start/stop (from the graphical session):
+
+```bash
+systemctl --user status aether-clipboard.service
+systemctl --user import-environment WAYLAND_DISPLAY
+systemctl --user start aether-clipboard.service
+systemctl --user stop aether-clipboard.service
+```
 
 ### Rofi power actions
 
