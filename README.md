@@ -99,6 +99,7 @@ bash apps.sh --dry-run
 bash apps.sh --apply
 bash apps.sh --apply --no-aur
 bash apps.sh --apply --refresh-aur
+bash apps.sh --apply --rebuild-aur
 bash apps.sh --help
 ```
 
@@ -107,10 +108,11 @@ bash apps.sh --help
 | `--dry-run` (or no arguments) | List packages without installing |
 | `--apply` | Install official packages and offer reviewed AUR builds |
 | `--no-aur` | Skip all AUR packages |
-| `--refresh-aur` | Include already-installed AUR packages in the review/build process |
+| `--refresh-aur` | Check installed versions against AUR metadata; review and build only missing or newer packages |
+| `--rebuild-aur` | Explicitly review and rebuild all managed AUR packages (e.g. after a library ABI change) |
 | `--help`, `-h` | Display usage |
 
-See [official packages](packages/apps.txt) and [AUR packages](packages/apps-aur.txt) for the actual lists. The AUR recipes are displayed for manual approval. No unattended AUR builds. An already-installed AUR package is skipped unless refresh is requested. Some recipes may require additional review of patches, source URLs, signing keys or dependencies. The installer reports failures and can be re-run.
+See [official packages](packages/apps.txt) and [AUR packages](packages/apps-aur.txt) for the actual lists. The AUR recipes are displayed for manual approval. No unattended AUR builds. An already-installed AUR package is skipped unless refresh is requested. Refresh uses the official AUR RPC metadata and Arch's `vercmp` before cloning; equal or newer installed versions are skipped without a build or approval prompt. An unavailable or malformed metadata response is reported as an error, not treated as an instruction to rebuild. Some recipes may require additional review of patches, source URLs, signing keys or dependencies. The installer reports failures and can be re-run.
 
 The application installer also provisions [yay](https://github.com/Jguer/yay) from the AUR using the reviewed source-build workflow. It is available on both profiles after `./update.sh` (or `./apps.sh --apply`). Use `yay -S package-name` for additional packages and `yay -Syu` for interactive official/AUR upgrades. The Aether updater continues to use its existing reviewed installer; it does not switch to yay automatically. Run yay as your normal user, not root.
 
@@ -153,7 +155,7 @@ If you are upgrading from the older updater, run `git pull --ff-only origin main
 | `./update.sh --apps` | Fast-forward main, install official app updates and review AUR updates |
 | `./update.sh --help` | Show available commands |
 
-The default full update preserves the saved profile, locale and keyboard. It runs the existing desktop and application installers in order, so both retain their full Pacman upgrade steps, backups and normal confirmation behavior. AUR recipes still require manual review, and declining a build or a failed installation prevents a complete-success message. The updater stops on errors; completed stages are not automatically rolled back.
+The default full update preserves the saved profile, locale and keyboard. It runs the existing desktop and application installers in order, so both retain their full Pacman upgrade steps, backups and normal confirmation behavior. Already-current managed AUR packages are skipped without cloning, rebuilding or prompting. Only missing or newer versions require review. Declining a required build, failed metadata checks or failed installations prevent a complete-success message. Use `bash apps.sh --apply --rebuild-aur` for an explicit rebuild if a library ABI change breaks a package. The updater stops on errors; completed stages are not automatically rolled back.
 
 Review upstream changes before deployment; never use partial Arch upgrades. If Git has conflicting local changes, resolve them before proceeding. After kernel upgrades, reboot at a convenient time. Desktop startup configuration and service changes may require logout/login or reboot. No automatic reboot is performed.
 
