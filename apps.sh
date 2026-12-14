@@ -2,14 +2,15 @@
 set -euo pipefail
 umask 077
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-apply=0; aur=1; dry=0; refresh=0
-usage() { printf '%s\n' 'Usage: bash apps.sh [--apply|--dry-run] [--no-aur] [--refresh-aur]' 'Default: print package plan. --apply: install; AUR recipes require manual review.'; }
+apply=0; aur=1; dry=0; refresh=0; rebuild=0
+usage() { printf '%s\n' 'Usage: bash apps.sh [--apply|--dry-run] [--no-aur] [--refresh-aur|--rebuild-aur]' 'Default: print package plan. --apply: install; AUR recipes require manual review.' 'Refresh: only missing or newer packages. Rebuild: explicitly rebuild managed AUR packages.'; }
 while (( $# )); do
     case "$1" in
         --apply) apply=1 ;;
         --dry-run) dry=1 ;;
         --no-aur) aur=0 ;;
         --refresh-aur) refresh=1 ;;
+        --rebuild-aur) refresh=1; rebuild=1 ;;
         --help|-h) usage; exit 0 ;;
         *) usage >&2; exit 2 ;;
     esac
@@ -36,12 +37,22 @@ sudo usermod -aG wireshark "$(id -un)"
 if getent group uucp >/dev/null; then sudo usermod -aG uucp "$(id -un)"; fi
 # Do not start DHCP/TFTP, Docker or any network service automatically.
 if (( aur )); then
+    source "$repo/scripts/aur-update-check.sh"
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     failed=()
     for pkg in "${aur_packages[@]}"; do
         if (( ! refresh )) && pacman -Q "$pkg" >/dev/null 2>&1; then echo "$pkg already installed; skipping"; continue; fi
-        if ! git clone -- "https://aur.archlinux.org/$pkg.git" "$work/$pkg"; then failed+=("$pkg"); continue; fi
+        if (( refresh && ! rebuild )); then
+            check_rc=0
+            aur_needs_update "$pkg" || check_rc=$?
+            case "$check_rc" in
+                0) ;;
+                1) continue ;;
+                *) failed+=("$pkg"); continue ;;
+            esac
+        fi
+        if ! git clone --depth 1 -- "https://aur.archlinux.org/$pkg.git" "$work/$pkg"; then failed+=("$pkg"); continue; fi
         (
             cd "$work/$pkg"
             echo "=== Review AUR recipe: $pkg ==="
@@ -56,12 +67,12 @@ if (( aur )); then
                 [[ "$fingerprint" == 3FEF9748469ADBE15DA7CA80AC2D62742012EA22 ]] || { echo 'Unexpected 1Password signing fingerprint' >&2; exit 1; }
                 gpg --import "$work/1password.asc" || exit 1
             fi
-            makepkg -si --needed
+            if (( rebuild )); then makepkg -si; else makepkg -si --needed; fi
         ) || failed+=("$pkg")
     done
     if (( ${#failed[@]} )); then
-        printf 'Not installed: %s\n' "${failed[@]}"
-        echo 'Official packages installed; rerun --apply to retry missing AUR packages.'
+        printf 'AUR packages not completed: %s\n' "${failed[@]}"
+        echo 'Official packages installed; rerun --apply --refresh-aur to retry.'
         echo "Log: $log"
         exit 1
     fi
