@@ -1,4 +1,6 @@
 # Vendor-maintained AUR instructions for 1Password; IDE package is community-maintained.
+# AUR helper, built from source using the same reviewed makepkg workflow.
+yay
 1password
 1password-cli
 antigravity-ide
