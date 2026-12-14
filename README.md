@@ -111,6 +111,8 @@ bash apps.sh --help
 
 See [official packages](packages/apps.txt) and [AUR packages](packages/apps-aur.txt) for the actual lists. The AUR recipes are displayed for manual approval. No unattended AUR builds. An already-installed AUR package is skipped unless refresh is requested. Some recipes may require additional review of patches, source URLs, signing keys or dependencies. The installer reports failures and can be re-run.
 
+The application installer also provisions [yay](https://github.com/Jguer/yay) from the AUR using the reviewed source-build workflow. It is available on both profiles after `./update.sh` (or `./apps.sh --apply`). Use `yay -S package-name` for additional packages and `yay -Syu` for interactive official/AUR upgrades. The Aether updater continues to use its existing reviewed installer; it does not switch to yay automatically. Run yay as your normal user, not root.
+
 Antigravity fallback: [official Linux download](https://antigravity.google/download/linux). The AUR package is community-maintained. 1Password's signing fingerprint is checked before importing its desktop package signing key.
 
 Wireshark capture and serial group membership are granted by the application installer. Log out and back in (including SSH sessions) before using new groups. Do not run Wireshark as root. No DHCP/TFTP or container services are automatically started.
