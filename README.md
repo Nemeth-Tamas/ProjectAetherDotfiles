@@ -24,6 +24,7 @@ Project Aether separates the desktop, engineering applications, and ongoing upda
 | Shell | Zsh, Starship, Kitty, history/completion autosuggestions, selectable completion menu, syntax highlighting, modern CLI utilities |
 | Networking | NetworkManager, SSH, Wireshark, serial and router-lab tools |
 | Development | Git, compilers, Rustup, Python, Node.js, containers, Antigravity IDE (AUR) |
+| Office | LibreOffice (Fresh): documents, spreadsheets and presentations |
 | Credentials | Hyprland: GNOME Keyring / Seahorse; KDE: KWallet / KWalletManager; optional 1Password and CLI |
 | Laptop power | External-power stay-awake policy; automatic battery power-saver, brightness cap and idle suspend |
 | Recovery | Root-only Btrfs snapshots with matching EFI archives, when the expected layout is present |
