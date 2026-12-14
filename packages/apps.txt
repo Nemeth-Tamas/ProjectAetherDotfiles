@@ -63,3 +63,5 @@ kdeconnect
 filezilla
 remmina
 freerdp
+# Office productivity
+libreoffice-fresh
