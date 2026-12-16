@@ -1,0 +1,9 @@
+[Unit]
+Description=Aether adaptive battery charging
+ConditionVirtualization=!vm
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aether-charge apply
+UMask=0077
+NoNewPrivileges=yes
