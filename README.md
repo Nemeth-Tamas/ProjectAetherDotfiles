@@ -303,6 +303,37 @@ systemctl --user status aether-idle-suspend.service --no-pager
 
 Manual profile selection persists until the next power-source transition. The manual brightness value is preserved on AC reconnect if you changed it after the automatic cap.
 
+### Adaptive battery charging (bare metal)
+
+Aether uses the kernel's `charge_control_end_threshold` interface when exactly one supported, present battery is detected. No firmware modifications, forced discharges, or extra power-management packages are needed. Unsupported machines are skipped; the VM profile does not provision this service.
+
+- Adaptive (default): 80% limit. After 30 days without an observed 100% reading, the next detected external-power session opens a full-charge opportunity for up to 24 hours. An observed 100% ends it immediately; an unsuccessful attempt is retried no sooner than seven days later. The first installation starts a fresh observation interval.
+- Desk: fixed 60% limit; periodic full-charge opportunities disabled.
+- Travel: 100% limit for 24 hours, then restore the selected mode. Cancel early by choosing adaptive or desk.
+- Changing the limit does not forcibly discharge a battery above the limit. The timer reconciles every two minutes while the machine is awake and at boot. Charging behavior while powered off depends on firmware. This is a time-based heuristic, not a learned departure predictor or a battery-health restoration procedure.
+
+```bash
+sudo aether-charge status
+sudo aether-charge adaptive
+sudo aether-charge desk
+sudo aether-charge travel
+systemctl status aether-charge.timer --no-pager
+journalctl -u aether-charge.service -b --no-pager
+python system/aether-charge --self-test
+```
+
+The root-only state in `/var/lib/aether-charge/policy.json` persists across updates and reboots. The installer runs the hardware-independent policy tests before installing the controller. Check actual threshold readback and charging behavior on the physical laptop; do not run a competing charge-threshold manager. For an existing bare-metal Aether install, deploy only the system power components with `bash scripts/install-system.sh` after fast-forwarding main. This also reapplies the existing laptop power policy.
+
+To opt out, stop and disable the timer, wait for the service to finish, then restore the firmware limit (if supported):
+
+```bash
+sudo systemctl disable --now aether-charge.timer
+sudo systemctl stop aether-charge.service
+echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold
+```
+
+Adjust BAT0 to the actual battery path. The next bare-metal desktop update re-enables managed provisioning.
+
 ## Snapshots and recovery
 
 Snapshot provisioning is enabled only on the matching Btrfs layout: root subvolume @, /.snapshots mounted from @snapshots and a FAT EFI partition mounted at /boot. Both desktop profiles use the same guarded snapshot installer. It is not enabled on arbitrary filesystems. VM snapshots are separate from host Hyper-V checkpoints; neither replaces off-device backups.
