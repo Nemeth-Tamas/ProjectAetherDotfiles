@@ -1,0 +1,12 @@
+[Unit]
+Description=Reconcile Aether battery charging policy
+ConditionVirtualization=!vm
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=2min
+AccuracySec=15s
+Unit=aether-charge.service
+
+[Install]
+WantedBy=timers.target
