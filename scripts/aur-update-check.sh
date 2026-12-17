@@ -8,7 +8,8 @@ aur_needs_update() {
         return 0
     fi
     installed="${installed#* }"
-    if ! response=$(curl -fsS --connect-timeout 10 --max-time 30 --retry 1 --get \
+    printf '%s: checking AUR metadata...\n' "$pkg"
+    if ! response=$(curl -fsS --connect-timeout 10 --max-time 30 --retry 1 --retry-max-time 40 --get \
         --data-urlencode "arg[]=$pkg" https://aur.archlinux.org/rpc/v5/info); then
         printf '%s: AUR lookup failed; not rebuilding blindly.\n' "$pkg" >&2
         return 2

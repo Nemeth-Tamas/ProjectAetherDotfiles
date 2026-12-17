@@ -66,6 +66,9 @@ unset AETHER_TEST_GIT_RC
 export AETHER_TEST_BOOTSTRAP_RC=8
 check "$sync"$'\n'"$desktop" 8
 unset AETHER_TEST_BOOTSTRAP_RC
+export AETHER_TEST_APPS_RC=3
+check "$sync"$'\n'"$desktop"$'\n'"$apps" 3
+unset AETHER_TEST_APPS_RC
 export AETHER_TEST_APPS_RC=9
 check "$sync"$'\n'"$desktop"$'\n'"$apps" 9
 unset AETHER_TEST_APPS_RC

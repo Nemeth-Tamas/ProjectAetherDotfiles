@@ -40,9 +40,11 @@ if getent group uucp >/dev/null; then sudo usermod -aG uucp "$(id -un)"; fi
 # Do not start DHCP/TFTP, Docker or any network service automatically.
 if (( aur )); then
     source "$repo/scripts/aur-update-check.sh"
+    source "$repo/scripts/aur-build.sh"
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     failed=()
+    declined=()
     for pkg in "${aur_packages[@]}"; do
         if (( ! refresh )) && pacman -Q "$pkg" >/dev/null 2>&1; then echo "$pkg already installed; skipping"; continue; fi
         if (( refresh && ! rebuild )); then
@@ -54,29 +56,27 @@ if (( aur )); then
                 *) failed+=("$pkg"); continue ;;
             esac
         fi
-        if ! git clone --depth 1 -- "https://aur.archlinux.org/$pkg.git" "$work/$pkg"; then failed+=("$pkg"); continue; fi
-        (
-            cd "$work/$pkg"
-            echo "=== Review AUR recipe: $pkg ==="
-            git log -1 --oneline
-            cat PKGBUILD
-            for f in *.install; do [[ ! -f "$f" ]] || cat "$f"; done
-            read -r -p "Build and install $pkg? [y/N] " confirm </dev/tty || exit 1
-            [[ "$confirm" == y || "$confirm" == Y ]] || exit 1
-            if [[ "$pkg" == 1password ]]; then
-                curl -fsSL https://downloads.1password.com/linux/keys/1password.asc -o "$work/1password.asc" || exit 1
-                fingerprint=$(gpg --batch --show-keys --with-colons "$work/1password.asc" | awk -F: '$1=="fpr" {print $10; exit}')
-                [[ "$fingerprint" == 3FEF9748469ADBE15DA7CA80AC2D62742012EA22 ]] || { echo 'Unexpected 1Password signing fingerprint' >&2; exit 1; }
-                gpg --import "$work/1password.asc" || exit 1
-            fi
-            if (( rebuild )); then makepkg -si; else makepkg -si --needed; fi
-        ) || failed+=("$pkg")
+        build_rc=0
+        aur_review_and_build "$pkg" "$work" "$rebuild" || build_rc=$?
+        case "$build_rc" in
+            0) ;;
+            3) declined+=("$pkg") ;;
+            *) failed+=("$pkg") ;;
+        esac
     done
+    if (( ${#declined[@]} )); then
+        printf 'SKIPPED by user: %s\n' "${declined[@]}"
+    fi
     if (( ${#failed[@]} )); then
-        printf 'AUR packages not completed: %s\n' "${failed[@]}"
-        echo 'Official packages installed; rerun --apply --refresh-aur to retry.'
+        printf 'FAILED: %s\n' "${failed[@]}"
+        echo 'Official packages installed; rerun --apply --refresh-aur to retry missing/newer packages.'
         echo "Log: $log"
         exit 1
+    fi
+    if (( ${#declined[@]} )); then
+        echo '=== APPLICATION INSTALL PARTIAL: AUR builds declined ==='
+        echo "Log: $log"
+        exit 3
     fi
 fi
 echo '=== APPLICATION INSTALL COMPLETE ==='

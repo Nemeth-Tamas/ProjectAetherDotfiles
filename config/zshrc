@@ -1,4 +1,8 @@
 # Project Aether
+# User-installed commands (including aetherctl) must be visible in every shell.
+typeset -U path PATH
+path=("$HOME/.local/bin" $path)
+export PATH
 HISTFILE=$HOME/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000

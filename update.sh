@@ -63,7 +63,14 @@ case "$mode" in
         bash "$repo/bootstrap.sh" "$flag" --locale "$locale" --keyboard "$keyboard" --apply
         if [[ "$mode" == --all ]]; then
             echo '=== AETHER: APPLICATIONS ==='
-            bash "$repo/apps.sh" --apply --refresh-aur
+            apps_rc=0
+            bash "$repo/apps.sh" --apply --refresh-aur || apps_rc=$?
+            if (( apps_rc == 3 )); then
+                echo '=== AETHER UPDATE PARTIAL: desktop updated; AUR builds declined ==='
+                exit 3
+            elif (( apps_rc != 0 )); then
+                exit "$apps_rc"
+            fi
         fi
         echo '=== AETHER UPDATE COMPLETE ==='
         echo 'Review any restart requirements; no reboot is performed automatically.'

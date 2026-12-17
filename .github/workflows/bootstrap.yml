@@ -22,6 +22,7 @@ jobs:
           bash tests/test-power-menu.sh
           bash tests/test-update.sh
           bash tests/test-aur-update-check.sh
+          bash tests/test-aur-build.sh
           bash tests/test-kde-appearance.sh
           python3 tests/test-kde-shortcuts.py
           bash tests/test-locales.sh
@@ -35,6 +36,7 @@ jobs:
             starship() { :; }
             compinit() { :; }
             source config/zshrc
+            [[ "$path[1]" == "$HOME/.local/bin" ]] || exit 1
             for keymap in emacs viins; do
               [[ $(bindkey -M "$keymap" "\e[3~") == *" delete-char" ]] || exit 1
               [[ $(bindkey -M "$keymap" "\e[1;5D") == *" backward-word" ]] || exit 1

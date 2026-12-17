@@ -112,7 +112,7 @@ bash apps.sh --help
 | `--rebuild-aur` | Explicitly review and rebuild all managed AUR packages (e.g. after a library ABI change) |
 | `--help`, `-h` | Display usage |
 
-See [official packages](packages/apps.txt) and [AUR packages](packages/apps-aur.txt) for the actual lists. The AUR recipes are displayed for manual approval. No unattended AUR builds. An already-installed AUR package is skipped unless refresh is requested. Refresh uses the official AUR RPC metadata and Arch's `vercmp` before cloning; equal or newer installed versions are skipped without a build or approval prompt. An unavailable or malformed metadata response is reported as an error, not treated as an instruction to rebuild. Some recipes may require additional review of patches, source URLs, signing keys or dependencies. The installer reports failures and can be re-run.
+See [official packages](packages/apps.txt) and [AUR packages](packages/apps-aur.txt) for the actual lists. The AUR recipes are displayed for manual approval. No unattended AUR builds. An already-installed AUR package is skipped unless refresh is requested. Refresh uses the official AUR RPC metadata and Arch's `vercmp` before cloning; equal or newer installed versions are skipped without a build or approval prompt. An unavailable or malformed metadata response is reported as an error, not treated as an instruction to rebuild. Some recipes may require additional review of patches, source URLs, signing keys or dependencies. Recipe clones have a 90-second timeout and display progress. Source downloads/builds begin only after approval and can take longer. Declining a recipe skips it and continues with subsequent packages; an intentional partial result exits 3, while a genuine error exits 1. The installer reports failures and can be re-run.
 
 The application installer also provisions [yay](https://github.com/Jguer/yay) from the AUR using the reviewed source-build workflow. It is available on both profiles after `./update.sh` (or `./apps.sh --apply`). Use `yay -S package-name` for additional packages and `yay -Syu` for interactive official/AUR upgrades. The Aether updater continues to use its existing reviewed installer; it does not switch to yay automatically. Run yay as your normal user, not root.
 
@@ -161,7 +161,7 @@ Review upstream changes before deployment; never use partial Arch upgrades. If G
 
 ## Aether Control and Nix development environments
 
-After a desktop deployment, `aetherctl` is installed in ~/.local/bin (it points to the repository checkout; keep that checkout). You can also use `bash aetherctl` directly.
+After a desktop deployment, `aetherctl` is installed in ~/.local/bin (it points to the repository checkout; keep that checkout). Open a fresh Zsh terminal to pick up the managed PATH, or run `export PATH="$HOME/.local/bin:$PATH"` in the current terminal. You can also use `./aetherctl` directly from the repository even before the first deployment.
 
 ```bash
 aetherctl status
