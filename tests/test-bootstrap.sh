@@ -39,7 +39,7 @@ check vm-keyboard keyboard=us --vm --dry-run
 check hungarian locale=hu_HU.UTF-8 --vm --locale hu_HU.UTF-8 --dry-run
 check independent-keyboard keyboard=hu --vm --keyboard hu --dry-run
 check independent-locale locale=en_GB.UTF-8 --keyboard de --locale en_GB.UTF-8 --dry-run
-check ssh-attempts ssh_max_auth_tries=20 --dry-run
+check theme "theme=Tokyo Night" --dry-run
 check plan-only mode=plan-only --dry-run
 check no-changes 'No changes made.' --dry-run
 export AETHER_TEST_VIRT=vm

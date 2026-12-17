@@ -7,9 +7,16 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/repo" "$tmp/bin" "$tmp/home/.local/state/aether"
 cp update.sh "$tmp/repo/"
+mkdir -p "$tmp/repo/scripts"
+cp scripts/lock.sh "$tmp/repo/scripts/"
 export HOME="$tmp/home" PATH="$tmp/bin:$PATH" AETHER_TEST_LOG="$tmp/actions"
 cat > "$tmp/bin/git" <<'STUB'
 #!/usr/bin/env bash
+case "${3:-}" in
+    branch) echo "${AETHER_TEST_BRANCH:-main}"; exit 0 ;;
+    rev-parse) echo abc; exit 0 ;;
+    status) printf '%s' "${AETHER_TEST_DIRTY:-}"; exit 0 ;;
+esac
 printf 'git %s\n' "${*:3}" >> "$AETHER_TEST_LOG"
 exit "${AETHER_TEST_GIT_RC:-0}"
 STUB
@@ -68,4 +75,7 @@ printf 'profile=vm\nlocale=invalid\nkeyboard=us\n' > "$profile"
 check '' 1
 rm "$profile"
 check '' 1
-echo '=== 14 UPDATER TESTS PASSED (mocked) ==='
+printf 'profile=vm\nlocale=en_GB.UTF-8\nkeyboard=hu\n' > "$profile"
+AETHER_TEST_DIRTY=' M README.md' check '' 1
+AETHER_TEST_BRANCH=feature check '' 1
+echo '=== UPDATER TESTS PASSED (mocked) ==='

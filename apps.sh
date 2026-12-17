@@ -26,6 +26,8 @@ if (( aur )); then printf 'AUR packages (review required):\n'; printf '  %s\n' "
 (( EUID != 0 )) || { echo 'Run as your desktop user, not root.' >&2; exit 1; }
 source /etc/os-release
 [[ "$ID" == arch ]] || { echo 'Arch Linux required.' >&2; exit 1; }
+source "$repo/scripts/lock.sh"
+aether_lock
 state="$HOME/.local/state/aether"
 mkdir -p "$state"
 log="$state/apps-$(date +%Y%m%d-%H%M%S).log"

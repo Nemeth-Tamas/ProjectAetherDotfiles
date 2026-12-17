@@ -1,0 +1,44 @@
+name: Aether reliability
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  static-and-mocked:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck lua5.4
+      - name: Static validation
+        run: |
+          shellcheck -e SC1090,SC1091 aetherctl scripts/install.sh scripts/lock.sh scripts/nix-project.sh update.sh
+          luac -p config/hypr/hyprland.lua
+          bash tests/test-systemd-units.sh
+          python3 -m py_compile scripts/deployment.py scripts/apply-kde-shortcuts.py system/aether-charge
+          python3 -m json.tool config/waybar/config.jsonc >/dev/null
+      - name: Mocked deployment and CLI validation
+        run: |
+          python3 tests/test-deployment.py
+          bash tests/test-control.sh
+          bash tests/test-update.sh
+  arch-plan:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install test dependencies
+        run: pacman -Syu --noconfirm --needed git python jq sudo util-linux
+      - uses: actions/checkout@v4
+      - name: Validate profile plans in disposable Arch container
+        run: |
+          bash bootstrap.sh --bare-metal --dry-run
+          bash bootstrap.sh --vm --dry-run
+          bash apps.sh --dry-run
+          python3 tests/test-deployment.py
+          python3 system/aether-charge --self-test
+      - name: Check official packages resolve
+        run: |
+          for f in packages/shared.txt packages/hyprland.txt packages/kde.txt packages/apps.txt; do
+            grep -Ev '^[[:space:]]*(#|$)' "$f" | xargs pacman -Si >/dev/null
+          done
+          pacman -Si nix >/dev/null

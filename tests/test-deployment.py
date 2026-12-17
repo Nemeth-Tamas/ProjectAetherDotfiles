@@ -1,0 +1,66 @@
+import importlib.util
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("deployment", Path(__file__).resolve().parents[1] / "scripts/deployment.py")
+d = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(d)
+
+
+class DeploymentTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.addCleanup(patch.stopall)
+        patch.object(d, "STATE", self.root / "state").start()
+
+    def test_existing_missing_symlink(self):
+        a, b, c = [self.root / name for name in ("a", "b", "c")]
+        a.write_text("before")
+        a.chmod(0o600)
+        c.symlink_to(a)
+        backup = self.root / "backup"
+        records = d.capture(backup, [a, b, c])
+        a.write_text("after")
+        a.chmod(0o644)
+        b.write_text("new")
+        c.unlink()
+        c.write_text("replacement")
+        d.restore(backup, records)
+        self.assertEqual(a.read_text(), "before")
+        self.assertEqual(a.stat().st_mode & 0o777, 0o600)
+        self.assertFalse(b.exists())
+        self.assertTrue(c.is_symlink())
+        self.assertEqual(os.readlink(c), str(a))
+
+    def test_drift(self):
+        a = self.root / "managed"
+        a.write_text("before")
+        d.atomic_json(d.STATE / "deployed.json", {"checksums": {str(a): d.digest(a)}})
+        self.assertEqual(d.drift(), [])
+        a.write_text("after")
+        self.assertEqual(d.drift(), [str(a)])
+
+    def test_failed_install_restores(self):
+        a = self.root / "managed"
+        a.write_text("before")
+        def install(*args):
+            a.write_text("failed")
+            return 7
+        with patch.object(d, "paths", return_value=[a]), patch.object(d, "validate"), \
+             patch.object(d, "git_revision", return_value="abc"), patch.object(d, "root_backup", return_value=[]), \
+             patch.object(d, "root_restore") as restore, patch.object(d.subprocess, "call", side_effect=install):
+            self.assertEqual(d.run("vm", "en_US.UTF-8", "us"), 7)
+            self.assertEqual(a.read_text(), "before")
+            restore.assert_called_once()
+            self.assertIsNone(d.current())
+            journal = next(d.STATE.glob("deployments/*/journal.json"))
+            self.assertEqual(d.read_json(journal)["result"], "failed-config-restored")
+
+
+if __name__ == "__main__":
+    unittest.main()

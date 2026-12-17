@@ -155,9 +155,49 @@ If you are upgrading from the older updater, run `git pull --ff-only origin main
 | `./update.sh --apps` | Fast-forward main, install official app updates and review AUR updates |
 | `./update.sh --help` | Show available commands |
 
-The default full update preserves the saved profile, locale and keyboard. It runs the existing desktop and application installers in order, so both retain their full Pacman upgrade steps, backups and normal confirmation behavior. Already-current managed AUR packages are skipped without cloning, rebuilding or prompting. Only missing or newer versions require review. Declining a required build, failed metadata checks or failed installations prevent a complete-success message. Use `bash apps.sh --apply --rebuild-aur` for an explicit rebuild if a library ABI change breaks a package. The updater stops on errors; completed stages are not automatically rolled back.
+The default full update preserves the saved profile, locale and keyboard. It runs the existing desktop and application installers in order, so both retain their full Pacman upgrade steps, backups and normal confirmation behavior. Already-current managed AUR packages are skipped without cloning, rebuilding or prompting. Only missing or newer versions require review. Declining a required build, failed metadata checks or failed installations prevent a complete-success message. Use `bash apps.sh --apply --rebuild-aur` for an explicit rebuild if a library ABI change breaks a package. The updater stops on errors. Desktop deployment journals and restores tracked configuration files on failure; package transactions and completed application stages are not automatically rolled back.
 
 Review upstream changes before deployment; never use partial Arch upgrades. If Git has conflicting local changes, resolve them before proceeding. After kernel upgrades, reboot at a convenient time. Desktop startup configuration and service changes may require logout/login or reboot. No automatic reboot is performed.
+
+## Aether Control and Nix development environments
+
+After a desktop deployment, `aetherctl` is installed in ~/.local/bin (it points to the repository checkout; keep that checkout). You can also use `bash aetherctl` directly.
+
+```bash
+aetherctl status
+aetherctl doctor
+aetherctl diff
+aetherctl history
+aetherctl update --plan
+aetherctl update --apply
+aetherctl rollback --apply
+aetherctl snapshot list
+aetherctl snapshot create
+aetherctl charge status
+aetherctl lab status
+```
+
+Updates require a clean main branch matching origin/main after fast-forward. Managed-file drift blocks desktop deployment before Pacman; review `aetherctl diff` and use `aetherctl update --apply --overwrite-drift` only if you intend to replace those changes. KDE runtime preferences and generated wallpaper are excluded from drift blocking.
+
+Deployment journals record revision, result, packages, configuration checksums and private before/after copies under ~/.local/state/aether/deployments. A failure during installation attempts to restore tracked user and system configuration files and reload systemd unit definitions. It does **not** undo packages, service enablement, account changes, live session effects or disk changes. Manual `rollback --apply` restores the latest deployment's user files only and refuses if there are intervening edits. It can remove the installed command itself; use the repository copy thereafter. An interrupted journal blocks subsequent installs until investigated. Preserve journal directories for recovery; they contain private data. Do not delete the checkout, journals or backups blindly. On a new machine the first install has no previous deployment baseline.
+
+### Project-specific Nix shells (optional)
+
+Nix is installed alongside Arch, not instead of Pacman. It does not manage desktop or system packages. This is explicitly opt-in:
+
+```bash
+aetherctl nix setup --apply
+# Log out and back in if group membership changed.
+aetherctl nix status
+cd ~/projects/my-project
+aetherctl nix init
+git add flake.nix
+nix --extra-experimental-features "nix-command flakes" flake lock
+git add flake.lock
+aetherctl nix develop
+```
+
+The example targets x86_64-linux, includes Python, Node.js and C/C++ tooling, and never overwrites an existing flake. Customize packages per project; commit the generated lock file to pin nixpkgs. Review flakes from other projects before entering their shells. The setup uses the Arch nix package and enables its daemon; no third-party install script or automatic direnv execution is used. Physical Nix installation and flake evaluation are pending acceptance.
 
 ## Desktop, shortcuts and wallpaper
 
@@ -173,7 +213,7 @@ Both desktop profiles automatically download and cache this photo during bootstr
 
 On KDE, bootstrap and desktop updates also configure a single existing panel as a 36-pixel floating top panel spanning the screen. Existing widgets and multi-panel layouts are preserved; no panels are created or removed. Plasma may temporarily unfloat the panel when a window is maximized. The native KDE lock screen uses the shared Aether wallpaper; authentication and automatic locking policies are unchanged.
 
-This is the photo link originally suggested during Aether's desktop setup. The photo is not bundled or downloaded automatically.
+This is the original suggested photo. The installer downloads it when no custom or cached wallpaper is available.
 
 Download it locally (or choose your own image), then apply it to the Hyprland profile:
 

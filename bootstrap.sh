@@ -92,7 +92,7 @@ if [[ "$detected" == vm && "$profile" == bare-metal ]]; then
 fi
 printf '=== PROJECT AETHER / M3.2 ===\n'
 printf 'profile=%s\ndesktop=%s\nlocale=%s\nkeyboard=%s\n' "$profile" "$desktop" "$locale" "$keyboard"
-printf 'theme=Tokyo Night\nssh_max_auth_tries=20\n'
+printf 'theme=Tokyo Night\n'
 if (( apply )); then
     printf 'mode=apply\n'
     exec bash "$(dirname "${BASH_SOURCE[0]}")/scripts/install.sh" "$profile" "$locale" "$keyboard"

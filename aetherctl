@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Thin orchestration layer; existing entrypoints remain supported.
+set -euo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+usage() {
+    cat <<'HELP'
+Aether Control
+  status | doctor | diff | history
+  update --plan | update --apply [--overwrite-drift]
+  rollback --apply                Restore last deployment's managed user files only
+  snapshot list | snapshot create
+  charge status | adaptive | desk | travel
+  lab status
+  nix setup --apply | nix init | nix develop [args...] | nix status
+HELP
+}
+(( EUID != 0 )) || { echo 'Run as your normal desktop user.' >&2; exit 1; }
+case "${1:---help}" in
+    status)
+        [[ $# == 1 ]] || exit 2
+        echo "Checkout: $(git -C "$repo" rev-parse --short HEAD)"
+        python3 "$repo/scripts/deployment.py" status ;;
+    doctor)
+        [[ $# == 1 ]] || exit 2
+        rc=0
+        [[ -f "$HOME/.local/state/aether/deployed.json" ]] || rc=1
+        python3 "$repo/scripts/deployment.py" status
+        python3 "$repo/scripts/deployment.py" diff || rc=1
+        systemctl --failed --no-pager || rc=1
+        if [[ $(systemctl --failed --no-legend --plain 2>/dev/null) ]]; then rc=1; fi
+        if (( rc )); then echo 'FAIL: configuration drift or systemd check'; else echo 'PASS: drift and systemd checks'; fi
+        exit "$rc" ;;
+    diff|history)
+        [[ $# == 1 ]] || exit 2
+        exec python3 "$repo/scripts/deployment.py" "$1" ;;
+    update)
+        case "${2:-}" in
+            --plan)
+                [[ $# == 2 ]] || exit 2
+                echo 'Plan only: fast-forward clean main, validate, upgrade and deploy desktop, then update applications.'
+                git -C "$repo" status --short --branch
+                python3 "$repo/scripts/deployment.py" diff
+                ;;
+            --apply)
+                [[ $# == 2 || ( $# == 3 && $3 == --overwrite-drift ) ]] || exit 2
+                if [[ ${3:-} == --overwrite-drift ]]; then export AETHER_ALLOW_DRIFT=1; fi
+                exec bash "$repo/update.sh" ;;
+            *) usage; exit 2 ;;
+        esac ;;
+    rollback)
+        [[ $# == 2 && $2 == --apply ]] || { usage; exit 2; }
+        source "$repo/scripts/lock.sh"
+        aether_lock
+        exec python3 "$repo/scripts/deployment.py" rollback ;;
+    snapshot)
+        [[ $# == 2 ]] || exit 2
+        case "$2" in
+            list) exec sudo ls -lh /.snapshots ;;
+            create) exec sudo aether-snapshot manual ;;
+            *) usage; exit 2 ;;
+        esac ;;
+    charge)
+        [[ $# == 2 ]] || exit 2
+        case "$2" in status|adaptive|desk|travel) exec sudo aether-charge "$2";; *) exit 2;; esac ;;
+    lab)
+        [[ $# == 2 && $2 == status ]] || exit 2
+        exec bash "$repo/scripts/check-workstation.sh" ;;
+    nix)
+        shift
+        exec bash "$repo/scripts/nix-project.sh" "$@" ;;
+    --help|-h) usage ;;
+    *) usage; exit 2 ;;
+esac

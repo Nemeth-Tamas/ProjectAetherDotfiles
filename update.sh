@@ -18,6 +18,18 @@ case "$mode" in
 esac
 (( EUID != 0 )) || { echo 'Run as your desktop user, not root.'; exit 1; }
 
+source "$repo/scripts/lock.sh"
+aether_lock
+
+sync_repo() {
+    [[ $(git -C "$repo" branch --show-current) == main ]] || { echo 'Switch to main before updating.' >&2; exit 1; }
+    [[ -z $(git -C "$repo" status --porcelain) ]] || { echo 'Working tree is dirty; review local changes.' >&2; exit 1; }
+    git -C "$repo" pull --ff-only origin main
+    [[ $(git -C "$repo" rev-parse HEAD) == "$(git -C "$repo" rev-parse origin/main)" ]] || {
+        echo 'Local HEAD differs from origin/main; refusing deployment.' >&2; exit 1;
+    }
+}
+
 load_profile() {
     local state="$HOME/.local/state/aether/profile"
     [[ -r "$state" ]] || { echo 'No saved profile. Run bootstrap.sh --apply with explicit options first.' >&2; exit 1; }
@@ -45,7 +57,7 @@ case "$mode" in
     --all|--desktop)
         load_profile
         echo '=== AETHER: SYNC REPOSITORY ==='
-        git -C "$repo" pull --ff-only origin main
+        sync_repo
         echo "=== AETHER: SYSTEM AND DESKTOP ($profile) ==="
         # Bootstrap performs a full official package upgrade and backs up managed files.
         bash "$repo/bootstrap.sh" "$flag" --locale "$locale" --keyboard "$keyboard" --apply
@@ -57,7 +69,7 @@ case "$mode" in
         echo 'Review any restart requirements; no reboot is performed automatically.'
         ;;
     --apps)
-        git -C "$repo" pull --ff-only origin main
+        sync_repo
         exec bash "$repo/apps.sh" --apply --refresh-aur
         ;;
 esac
