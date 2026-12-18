@@ -26,6 +26,7 @@ jobs:
           bash tests/test-kde-appearance.sh
           python3 tests/test-kde-shortcuts.py
           bash tests/test-locales.sh
+          bash tests/test-nix-store.sh
       - name: Zsh configuration regression
         run: |
           sudo apt-get update

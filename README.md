@@ -183,7 +183,7 @@ Deployment journals record revision, result, packages, configuration checksums a
 
 ### Project-specific Nix shells
 
-Nix is installed alongside Arch, not instead of Pacman. It does not manage desktop or system packages. Both profiles install the official Arch `nix` package, enable `nix-daemon.service`, and deploy a per-user `~/.config/nix/nix.conf` that enables `nix-command` and `flakes`. No group membership is needed (the Arch package has no `nix-users` group) and no third-party install script or automatic direnv execution is used.
+Nix is installed alongside Arch, not instead of Pacman. It does not manage desktop or system packages. Both profiles install the official Arch `nix` package, enable `nix-daemon.service` (creating `/nix/store` if the package did not, which it currently does not), and deploy a per-user `~/.config/nix/nix.conf` that enables `nix-command` and `flakes`. No group membership is needed (the Arch package has no `nix-users` group) and no third-party install script or automatic direnv execution is used.
 
 ```bash
 aetherctl nix status

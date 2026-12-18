@@ -11,7 +11,7 @@ case "${1:-}" in
         aether_lock
         sudo pacman -Syu --needed nix
         if getent group nix-users >/dev/null; then sudo usermod -aG nix-users "$(id -un)"; fi
-        sudo systemctl enable --now nix-daemon.service
+        bash "$repo/scripts/ensure-nix.sh"
         echo 'Nix installed. Log out and back in if group membership changed.'
         ;;
     status)
