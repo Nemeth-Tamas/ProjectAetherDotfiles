@@ -50,7 +50,8 @@ def digest(path):
 
 def paths(profile):
     common = ["kitty/kitty.conf", "starship.toml", "aether/wallpaper.png",
-              "aether/wallpaper-default.png", "rofi/config.rasi", "rofi/confirm.rasi"]
+              "aether/wallpaper-default.png", "rofi/config.rasi", "rofi/confirm.rasi",
+              "nix/nix.conf"]
     hypr = ["hypr/hyprland.lua", "hypr/hyprlock.conf", "hypr/hyprpaper.conf",
             "hypr/hypridle.conf", "waybar/config.jsonc", "waybar/style.css",
             "systemd/user/aether-clipboard.service", "systemd/user/aether-idle-suspend.service",

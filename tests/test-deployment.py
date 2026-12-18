@@ -61,6 +61,14 @@ class DeploymentTest(unittest.TestCase):
             journal = next(d.STATE.glob("deployments/*/journal.json"))
             self.assertEqual(d.read_json(journal)["result"], "failed-config-restored")
 
+    def test_nix_config_is_managed_for_every_profile(self):
+        for profile in ("bare-metal", "vm"):
+            self.assertIn(d.CONFIG / "nix/nix.conf", d.paths(profile))
+        self.assertEqual((d.REPO / "config/nix/nix.conf").read_text(),
+                         "experimental-features = nix-command flakes\n")
+        shared = (d.REPO / "packages/shared.txt").read_text().split()
+        self.assertIn("nix", shared)
+
 
 if __name__ == "__main__":
     unittest.main()

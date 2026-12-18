@@ -67,6 +67,8 @@ chmod 755 "$HOME/.local/bin/aetherctl"
 rm -f "$ctl_tmp"
 deploy "$repo/config/kitty/kitty.conf" "$config_home/kitty/kitty.conf" kitty/kitty.conf
 deploy "$repo/config/starship.toml" "$config_home/starship.toml" starship.toml
+# Per-user Nix settings enable flakes without editing the system-wide /etc/nix/nix.conf.
+deploy "$repo/config/nix/nix.conf" "$config_home/nix/nix.conf" nix/nix.conf
 deploy "$repo/config/zshrc" "$HOME/.zshrc" zshrc
 sudo chsh -s /usr/bin/zsh "$USER"
 
@@ -183,6 +185,8 @@ bash "$repo/scripts/install-greeter.sh" --enable
 echo '=== SERVICES ==='
 # Preserve the existing network and SSH setup; never restart them over SSH.
 sudo systemctl enable NetworkManager.service sshd.service bluetooth.service
+# Official Arch nix package; the daemon is harmless to start immediately and needs no group membership.
+sudo systemctl enable --now nix-daemon.service
 sudo systemctl enable sddm.service
 sudo systemctl set-default graphical.target
 printf 'profile=%s\nlocale=%s\nkeyboard=%s\n' "$profile" "$locale" "$keyboard" > "$state/profile"

@@ -28,6 +28,7 @@ tmux
 neovim
 git
 github-cli
+nix
 python
 openssh
 usbutils

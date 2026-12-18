@@ -181,23 +181,23 @@ Updates require a clean main branch matching origin/main after fast-forward. Man
 
 Deployment journals record revision, result, packages, configuration checksums and private before/after copies under ~/.local/state/aether/deployments. A failure during installation attempts to restore tracked user and system configuration files and reload systemd unit definitions. It does **not** undo packages, service enablement, account changes, live session effects or disk changes. Manual `rollback --apply` restores the latest deployment's user files only and refuses if there are intervening edits. It can remove the installed command itself; use the repository copy thereafter. An interrupted journal blocks subsequent installs until investigated. Preserve journal directories for recovery; they contain private data. Do not delete the checkout, journals or backups blindly. On a new machine the first install has no previous deployment baseline.
 
-### Project-specific Nix shells (optional)
+### Project-specific Nix shells
 
-Nix is installed alongside Arch, not instead of Pacman. It does not manage desktop or system packages. This is explicitly opt-in:
+Nix is installed alongside Arch, not instead of Pacman. It does not manage desktop or system packages. Both profiles install the official Arch `nix` package, enable `nix-daemon.service`, and deploy a per-user `~/.config/nix/nix.conf` that enables `nix-command` and `flakes`. No group membership is needed (the Arch package has no `nix-users` group) and no third-party install script or automatic direnv execution is used.
 
 ```bash
-aetherctl nix setup --apply
-# Log out and back in if group membership changed.
 aetherctl nix status
 cd ~/projects/my-project
 aetherctl nix init
 git add flake.nix
-nix --extra-experimental-features "nix-command flakes" flake lock
+nix flake lock
 git add flake.lock
 aetherctl nix develop
 ```
 
-The example targets x86_64-linux, includes Python, Node.js and C/C++ tooling, and never overwrites an existing flake. Customize packages per project; commit the generated lock file to pin nixpkgs. Review flakes from other projects before entering their shells. The setup uses the Arch nix package and enables its daemon; no third-party install script or automatic direnv execution is used. Physical Nix installation and flake evaluation are pending acceptance.
+The example targets x86_64-linux, includes Python, Node.js and C/C++ tooling, and never overwrites an existing flake. Customize packages per project; commit the generated lock file to pin nixpkgs. Flakes only see files tracked by Git. Review flakes from other projects before entering their shells.
+
+Machines provisioned before Nix was part of the default install can run `./update.sh --desktop` to pick it up, or use `aetherctl nix setup --apply` to install only Nix (it does not deploy the flakes config, so pass `--extra-experimental-features "nix-command flakes"` to `nix` until the desktop deployment has run). Daemon startup on the Aether VM has been verified; physical-machine installation and flake evaluation are pending acceptance.
 
 ## Desktop, shortcuts and wallpaper
 
