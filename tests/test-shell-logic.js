@@ -6,7 +6,7 @@ const path = require('path');
 
 const file = path.join(__dirname, '..', 'config/quickshell/aether/Logic.js');
 const source = fs.readFileSync(file, 'utf8').replace(/^\.pragma library\s*$/m, '');
-const L = new Function(source + '\nreturn { buildRows, nextFreeId, cells, signature, tileRect, normalizeAddress, normalizeId, dispatcher };')();
+const L = new Function(source + '\nreturn { buildRows, nextFreeId, cells, signature, tileRect, normalizeAddress, normalizeId, dispatcher, weatherIcon, parseWeather };')();
 
 let passed = 0;
 function test(name, fn) {
@@ -97,5 +97,26 @@ test('invalid input produces no dispatcher at all', () => {
         assert.strictEqual(L.dispatcher('close', { address: '"' }, lua), '');
         assert.strictEqual(L.dispatcher('unknown', {}, lua), '');
     }
+});
+test('weather icons by wttr code', () => {
+    assert.strictEqual(L.weatherIcon('113'), '\uf185');
+    assert.strictEqual(L.weatherIcon(296), '\uf0e9');
+    assert.strictEqual(L.weatherIcon('338'), '\uf2dc');
+    assert.strictEqual(L.weatherIcon('389'), '\uf0e7');
+    assert.strictEqual(L.weatherIcon('122'), '\uf0c2');
+    assert.strictEqual(L.weatherIcon('garbage'), '\uf0c2');
+});
+test('weather parsing accepts wttr j1 output and rejects junk', () => {
+    const json = JSON.stringify({
+        current_condition: [{ temp_C: '7', FeelsLikeC: '4', humidity: '81', windspeedKmph: '12', weatherCode: '116', weatherDesc: [{ value: 'Partly cloudy' }] }],
+        nearest_area: [{ areaName: [{ value: 'Celldomolk' }] }],
+        weather: [{ maxtempC: '9', mintempC: '2' }]
+    });
+    assert.deepStrictEqual(L.parseWeather(json), { temp: '7', feels: '4', humidity: '81', wind: '12', code: '116', desc: 'Partly cloudy', city: 'Celldomolk', high: '9', low: '2' });
+    for (const bad of ['', 'not json', '{}', '{"current_condition":[]}', 'Unknown location'])
+        assert.strictEqual(L.parseWeather(bad), null, bad);
+    const sparse = L.parseWeather('{"current_condition":[{"temp_C":"1"}]}');
+    assert.strictEqual(sparse.temp, '1');
+    assert.strictEqual(sparse.city, '');
 });
 console.log('=== ' + passed + ' SHELL LOGIC TESTS PASSED ===');

@@ -54,6 +54,9 @@ hl.bind("SUPER + SHIFT + Q", hl.dsp.exit())
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 -- Workspace overview (works with both shells). Super + 1..9 below switches instantly.
 hl.bind("SUPER + O", hl.dsp.exec_cmd(aether_shell .. " overview"))
+-- macOS style: four fingers up opens the overview, four fingers down closes it (natural scrolling).
+hl.gesture({ fingers = 4, direction = "up", action = function() hl.exec_cmd(aether_shell .. " overview open") end })
+hl.gesture({ fingers = 4, direction = "down", action = function() hl.exec_cmd(aether_shell .. " overview close") end })
 hl.bind("Print", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume +5 --max-volume 100"), { repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume -5"), { repeating = true })

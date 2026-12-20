@@ -23,7 +23,7 @@ The same frontend also runs on NixOS (bare-metal Hyprland and KDE Plasma VM); se
 | --- | --- |
 | Bare metal | Hyprland (Lua configuration), Waybar with a Quickshell workspace overview (default), or a persistent Quickshell sidebar (both installed; you choose the default), Rofi, Hyprpaper, Hyprlock, Hypridle, SwayNC, SwayOSD |
 | Virtual machines | KDE Plasma with native Aether Tokyo Night palette, shared wallpaper, Papirus-Dark icons, Noto/JetBrains Mono fonts and a floating top panel; further polish in progress |
-| Appearance | Tokyo Night terminal, floating Waybar, on-demand workspace overview, Rofi and Qt palettes; complementary dark GTK theme, Papirus-Dark icons, Adwaita cursors |
+| Appearance | Tokyo Night terminal, floating Waybar, on-demand workspace overview with weather, Rofi and Qt palettes; complementary dark GTK theme, Papirus-Dark icons, Adwaita cursors |
 | Login | Shared Aether SDDM greeter, automatically staged and enabled on both profiles |
 | Shell | Zsh, Starship, Kitty, history/completion autosuggestions, selectable completion menu, syntax highlighting, modern CLI utilities |
 | Networking | NetworkManager, SSH, Wireshark, serial and router-lab tools |

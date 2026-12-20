@@ -141,3 +141,44 @@ function dispatcher(kind, args, lua) {
     }
     return "";
 }
+
+// Glyphs from the Nerd Font Font Awesome range, picked from wttr.in (World Weather Online) codes.
+function weatherIcon(code) {
+    var c = parseInt(code, 10);
+    if (c === 113)
+        return "\uf185";                                   // clear: sun
+    if (c === 200 || (c >= 386 && c <= 395))
+        return "\uf0e7";                                   // thunder: bolt
+    if (c === 179 || c === 182 || c === 185 || c === 227 || c === 230 || c === 281 || c === 284
+            || (c >= 311 && c <= 338) || c === 350 || (c >= 362 && c <= 377))
+        return "\uf2dc";                                   // snow, sleet, ice: snowflake
+    if (c === 176 || c === 263 || c === 266 || (c >= 293 && c <= 308) || (c >= 353 && c <= 359))
+        return "\uf0e9";                                   // rain, drizzle, showers: umbrella
+    return "\uf0c2";                                       // clouds, fog and anything unknown: cloud
+}
+
+// Parses wttr.in "?format=j1" output. Returns null when the text is not usable.
+function parseWeather(text) {
+    var data;
+    try {
+        data = JSON.parse(text);
+    } catch (e) {
+        return null;
+    }
+    var cur = data && data.current_condition && data.current_condition[0];
+    if (!cur || cur.temp_C === undefined)
+        return null;
+    var area = data.nearest_area && data.nearest_area[0];
+    var day = data.weather && data.weather[0];
+    return {
+        temp: String(cur.temp_C),
+        feels: String(cur.FeelsLikeC),
+        humidity: String(cur.humidity),
+        wind: String(cur.windspeedKmph),
+        code: String(cur.weatherCode),
+        desc: cur.weatherDesc && cur.weatherDesc[0] ? String(cur.weatherDesc[0].value) : "",
+        city: area && area.areaName && area.areaName[0] ? String(area.areaName[0].value) : "",
+        high: day ? String(day.maxtempC) : "",
+        low: day ? String(day.mintempC) : ""
+    };
+}

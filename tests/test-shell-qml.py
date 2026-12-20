@@ -29,12 +29,18 @@ members = lambda text: set(re.findall(r"(?:readonly\s+)?property\s+\w+\s+(\w+)|f
 def names(text):
     return {a or b for a, b in members(text)}
 
-theme, hypr = names(bare["Theme"]), names(bare["Hypr"])
+theme, hypr, weather = names(bare["Theme"]), names(bare["Hypr"]), names(bare["Weather"])
 if "pragma Singleton" not in (root / "Theme.qml").read_text():
     errors.append("Theme.qml must be a singleton")
 if "pragma Singleton" not in (root / "Hypr.qml").read_text():
     errors.append("Hypr.qml must be a singleton")
+if "pragma Singleton" not in (root / "Weather.qml").read_text():
+    errors.append("Weather.qml must be a singleton")
 for name, text in bare.items():
+    if name != "Weather":
+        for m in set(re.findall(r"\bWeather\.(\w+)", text)):
+            if m not in weather:
+                errors.append(f"{name}.qml uses Weather.{m} which Weather.qml does not define")
     if name != "Theme":
         for m in set(re.findall(r"\bTheme\.(\w+)", text)):
             if m not in theme:
@@ -54,7 +60,7 @@ for name, text in bare.items():
             "IconImage", "SystemClock", "QsMenuAnchor", "WheelHandler", "DropArea", "Drag", "Image",
             "Behavior", "NumberAnimation", "ColorAnimation", "Singleton", "Scope", "Component",
             "Shortcut", "HoverHandler", "TapHandler", "Keys", "ClippingRectangle", "ColumnLayout",
-            "RowLayout", "Layout",
+            "RowLayout", "Layout", "Process", "StdioCollector",
         }:
             continue
         errors.append(f"{name}.qml instantiates unknown type {typ}")

@@ -29,6 +29,20 @@ ShellRoot {
         }
     }
 
+    // Weather pinned to the desktop corner of the first screen.
+    Variants {
+        model: Quickshell.screens.length > 0 ? [Quickshell.screens[0]] : []
+
+        delegate: Component {
+            DesktopWeather {
+                required property var modelData
+
+                screen: modelData
+                sidebarOffset: root.persistent ? Theme.sidebarWindowWidth : 0
+            }
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 

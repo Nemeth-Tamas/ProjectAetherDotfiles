@@ -66,6 +66,12 @@ Item {
             }
         }
 
+        Loader {
+            Layout.fillWidth: true
+            source: "WeatherCard.qml"
+            visible: item !== null && item.shown
+        }
+
         Card {
             id: minimap
             Layout.fillWidth: true

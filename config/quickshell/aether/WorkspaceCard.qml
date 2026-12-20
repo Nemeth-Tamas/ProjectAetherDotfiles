@@ -29,17 +29,6 @@ Rectangle {
     }
 
     Text {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.margins: 12
-        text: card.row.isNew ? "+" : card.row.id
-        color: card.active ? Theme.accent : Theme.muted
-        font.family: Theme.font
-        font.pixelSize: 18
-        font.bold: true
-    }
-
-    Text {
         anchors.centerIn: parent
         visible: card.row.windows.length === 0
         text: card.row.isNew ? "New workspace" : "Empty"

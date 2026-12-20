@@ -73,9 +73,32 @@ PanelWindow {
         }
     }
 
+    // Wheels send ticks (120 per notch); touchpads send many small deltas. Collect them and take
+    // one workspace step per threshold, then pause briefly so one swipe does not fly through all.
+    property real wheelSum: 0
+
+    function wheelInput(angle, pixel) {
+        if (wheelCooldown.running)
+            return;
+        const usesAngle = angle !== 0;
+        win.wheelSum += usesAngle ? angle : pixel * 2;
+        wheelReset.restart();
+        if (Math.abs(win.wheelSum) >= 120) {
+            win.step(win.wheelSum > 0 ? -1 : 1);
+            win.wheelSum = 0;
+            wheelCooldown.restart();
+        }
+    }
+
     Timer {
         id: wheelCooldown
-        interval: 160
+        interval: 140
+    }
+
+    Timer {
+        id: wheelReset
+        interval: 250
+        onTriggered: win.wheelSum = 0
     }
 
     Rectangle {
@@ -85,7 +108,7 @@ PanelWindow {
         readonly property real screenHeight: win.screen ? win.screen.height : 1080
         readonly property real aspect: stage.screenWidth / stage.screenHeight
         readonly property real areaWidth: stage.width - panelHolder.width
-        readonly property real cardHeight: Math.min(stage.height * 0.46, (stage.areaWidth * 0.62) / stage.aspect)
+        readonly property real cardHeight: Math.min(stage.height * 0.62, (stage.areaWidth * 0.8) / stage.aspect)
         readonly property real cardWidth: stage.cardHeight * stage.aspect
         readonly property real zoom: stage.cardWidth / stage.screenWidth
 
@@ -114,15 +137,12 @@ PanelWindow {
         MouseArea {
             anchors.fill: parent
             onClicked: win.closeRequested()
+            onWheel: wheel => win.wheelInput(wheel.angleDelta.y, wheel.pixelDelta.y)
         }
 
         WheelHandler {
-            onWheel: event => {
-                if (wheelCooldown.running || event.angleDelta.y === 0)
-                    return;
-                wheelCooldown.restart();
-                win.step(event.angleDelta.y > 0 ? -1 : 1);
-            }
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: event => win.wheelInput(event.angleDelta.y, event.pixelDelta.y)
         }
 
         ListView {
@@ -159,6 +179,18 @@ PanelWindow {
                     }
                 }
 
+                // Workspace number, in the margin so a window preview can never cover it.
+                Text {
+                    anchors.right: card.left
+                    anchors.rightMargin: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: slot.modelData.isNew ? "+" : slot.modelData.id
+                    color: slot.modelData.id === Hypr.focusedId ? Theme.accent : Theme.muted
+                    font.family: Theme.font
+                    font.pixelSize: 34
+                    font.bold: true
+                }
+
                 WorkspaceCard {
                     id: card
 
@@ -167,7 +199,7 @@ PanelWindow {
                     height: stage.cardHeight
                     row: slot.modelData
                     zoom: stage.zoom
-                    live: win.open && Math.abs(slot.index - list.currentIndex) <= 1
+                    live: win.open
                     onWorkspaceChosen: workspaceId => win.choose(workspaceId)
                     onWindowChosen: address => {
                         Hypr.focusWindow(address);

@@ -111,6 +111,7 @@ Open Super + D and search for **Shut down** or **Restart**. Both appear as norma
 | --- | --- |
 | Super + L | Lock with Hyprlock |
 | Super + O | Toggle the workspace overview (also the grid button in Waybar) |
+| Four-finger swipe up / down (touchpad) | Open / close the workspace overview |
 | Super + Shift + Q | Exit Hyprland session (save your work first) |
 | Print Screen | Select an area with Slurp; Grim captures it to the clipboard via wl-copy |
 
@@ -141,7 +142,7 @@ See [Workspace overview and sidebar shell](sidebar.md). Super + 1 through 9 stil
 | Where | Interaction |
 | --- | --- |
 | Overview | Click a workspace or window to go there; drag a window onto another workspace to move it; middle-click a window to close it; scroll or arrows to browse; 1 through 9 jump; Enter confirms; Esc closes |
-| Overview, left column | Clock, media, tray, battery; volume (click Pavucontrol, scroll to adjust), network (nmtui) and power menu buttons. Only shown while the overview is open |
+| Overview, left column | Clock, weather, media, tray, battery; volume (click Pavucontrol, scroll to adjust), network (nmtui) and power menu buttons. Only shown while the overview is open |
 | Sidebar shell: minimap row | Click to switch to that workspace; scroll over the minimap to step through workspaces |
 | Sidebar shell: window icon | Click to focus that window |
 | Sidebar shell: `+` tile | Click to open the lowest unused workspace |
