@@ -10,12 +10,12 @@ Usage: bash bootstrap.sh [options]
   --bare-metal          Hyprland profile
   --locale LOCALE       en_US.UTF-8, en_GB.UTF-8 or hu_HU.UTF-8
   --keyboard LAYOUT     hu, us, gb or de
-  --shell SHELL         Hyprland desktop shell: sidebar (default) or waybar; both are installed
+  --shell SHELL         Hyprland desktop shell: waybar (default) or sidebar; both are installed
   --non-interactive     Use defaults for unspecified settings
   --dry-run             Print plan without prompting or changing the system
   --apply               Install selected profile and configure the current user
   --help                Show this help
-Defaults: English (US), hu keyboard on bare metal, us on VM, sidebar shell on bare metal.
+Defaults: English (US), hu keyboard on bare metal, us on VM, waybar shell on bare metal.
 Change the shell later with: aetherctl shell sidebar|waybar|toggle
 Without --apply, no packages or configuration are changed.
 HELP
@@ -96,9 +96,9 @@ case "$keyboard" in
 esac
 if [[ "$profile" == bare-metal ]]; then
     if [[ -z "$shell" ]]; then
-        shell=sidebar
+        shell=waybar
         if [[ -t 0 && -t 1 && "$noninteractive" == 0 ]]; then
-            printf 'Desktop shell [sidebar/waybar] (%s): ' "$shell"
+            printf 'Desktop shell [waybar/sidebar] (%s): ' "$shell"
             read -r answer
             if [[ -n "$answer" ]]; then shell=$answer; fi
         fi

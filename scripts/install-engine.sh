@@ -209,12 +209,13 @@ if [[ -r "$state/profile" ]]; then previous_shell=$(sed -n 's/^shell=//p' "$stat
 shell_choice=
 if [[ "$profile" == bare-metal ]]; then
     shell_choice=${AETHER_SHELL:-$previous_shell}
-    case "$shell_choice" in sidebar|waybar) ;; *) shell_choice=sidebar ;; esac
+    case "$shell_choice" in sidebar|waybar) ;; *) shell_choice=waybar ;; esac
 fi
 printf 'profile=%s\nlocale=%s\nkeyboard=%s\n' "$profile" "$locale" "$keyboard" > "$state/profile"
 if [[ -n "$shell_choice" ]]; then printf 'shell=%s\n' "$shell_choice" >> "$state/profile"; fi
-# Swap the running shell right away when the default changed inside a live Hyprland session.
-if [[ -n "$shell_choice" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" && "$shell_choice" != "${previous_shell:-sidebar}" ]]; then
+# Apply the default right away inside a live Hyprland session when it changed (first install of the
+# shell included, so the overview starts without a re-login).
+if [[ -n "$shell_choice" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" && "$shell_choice" != "$previous_shell" ]]; then
     "$HOME/.local/bin/aether-shell" start || echo 'Desktop shell swap failed; run: aetherctl shell status' >&2
 fi
 echo '=== AETHER INSTALL COMPLETE ==='

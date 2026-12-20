@@ -110,7 +110,7 @@ Open Super + D and search for **Shut down** or **Restart**. Both appear as norma
 | Shortcut | Action |
 | --- | --- |
 | Super + L | Lock with Hyprlock |
-| Super + O | Toggle the workspace overview (sidebar shell only; does nothing with Waybar) |
+| Super + O | Toggle the workspace overview (also the grid button in Waybar) |
 | Super + Shift + Q | Exit Hyprland session (save your work first) |
 | Print Screen | Select an area with Slurp; Grim captures it to the clipboard via wl-copy |
 
@@ -134,20 +134,19 @@ Use the relevant Fn combination if required by the laptop firmware.
 
 Volume and brightness changes use SwayOSD for visual feedback.
 
-## Sidebar shell mouse controls
+## Workspace overview and sidebar mouse controls
 
-Only with the Quickshell sidebar as the desktop shell (see [Sidebar shell](sidebar.md)). Super + 1 through 9 still jumps straight to a workspace.
+See [Workspace overview and sidebar shell](sidebar.md). Super + 1 through 9 still jumps straight to a workspace.
 
 | Where | Interaction |
 | --- | --- |
-| Minimap row | Click to switch to that workspace; scroll over the minimap to step through workspaces |
-| Window icon in a row | Click to focus that window |
-| `+` tile | Click to open the lowest unused workspace |
-| Overview button (bottom of sidebar) | Open the workspace overview |
-| Overview | Click a workspace or window to go there; drag a window onto another workspace to move it; middle-click a window to close it; Esc closes; 1 through 9 jump; arrows step; Enter confirms |
-| Volume / network / power | Click for Pavucontrol, nmtui or the power menu; scroll over volume to adjust |
+| Overview | Click a workspace or window to go there; drag a window onto another workspace to move it; middle-click a window to close it; scroll or arrows to browse; 1 through 9 jump; Enter confirms; Esc closes |
+| Overview, left column | Clock, media, tray, battery; volume (click Pavucontrol, scroll to adjust), network (nmtui) and power menu buttons. Only shown while the overview is open |
+| Sidebar shell: minimap row | Click to switch to that workspace; scroll over the minimap to step through workspaces |
+| Sidebar shell: window icon | Click to focus that window |
+| Sidebar shell: `+` tile | Click to open the lowest unused workspace |
 
-Switch between the sidebar and Waybar with `aetherctl shell sidebar|waybar|toggle`.
+Choose Waybar or the persistent sidebar with `aetherctl shell waybar|sidebar|toggle`.
 
 ## Waybar mouse controls
 

@@ -1,40 +1,46 @@
-# Sidebar shell and workspace overview
+# Workspace overview and sidebar shell
 
 [Back to README](../README.md) · [Keyboard shortcuts](keyboard-shortcuts.md) · [Quickshell configuration](../config/quickshell/aether/shell.qml)
 
-Project Aether on bare-metal Hyprland has two desktop shells. Both are always installed, and exactly one runs at a time:
+Super + 1 through 9 switches workspaces instantly, always. On top of that, Aether has a mouse-friendly **workspace overview** built with Quickshell, and two desktop shells to choose from. Both shells are always installed; exactly one is the default.
 
-| Shell | What it is |
+| Shell | What you get |
 | --- | --- |
-| `sidebar` (default) | A Quickshell left sidebar: clock, a workspace minimap (one row per workspace with one icon per window), media, tray, battery and quick buttons, plus a full-screen workspace overview with live window previews |
-| `waybar` | The original floating Waybar |
+| `waybar` (default) | The floating Waybar, plus the workspace overview. A grid button in Waybar and Super + O open it. The clock and widget column on the left exist only while the overview is open |
+| `sidebar` | A persistent Quickshell left sidebar instead of Waybar: clock, a workspace minimap (one row per workspace, one icon per window), media, tray, battery and quick buttons. The same overview is available too |
 
-Super + 1 through 9 is unchanged in both: it switches workspaces instantly. The minimap and overview are the mouse path; they never replace the keyboard binds.
+## The overview
+
+Every workspace is a wide card showing its windows live, stacked one below the other. The workspace you are on is in the middle; the rest are dimmed above and below, with a card for a new workspace at the end.
+
+- Click a workspace or a window to go there.
+- Drag a window onto another workspace to move it. Middle-click a window to close it.
+- Scroll, or use the arrow keys, to browse; 1 through 9 jump; Enter confirms; Esc or a click on the background leaves.
+- With the Waybar shell, the left column shows the clock, media, tray, battery and the volume, network and power buttons while the overview is open, and disappears with it.
+
+Open it with Super + O, the grid button in Waybar, or `aetherctl overview`.
 
 ## Choosing the default
 
 ```bash
-bash bootstrap.sh --bare-metal --shell waybar --apply   # at install time
-./update.sh --desktop --shell sidebar                   # at update time
-aetherctl shell status | sidebar | waybar | toggle      # any time; swaps the running shell immediately
+bash bootstrap.sh --bare-metal --shell sidebar --apply   # at install time
+./update.sh --desktop --shell waybar                     # at update time
+aetherctl shell status | waybar | sidebar | toggle       # any time; swaps the running shell immediately
 ```
 
 The choice is saved as `shell=` in `~/.local/state/aether/profile`. Updating without `--shell` keeps the saved choice. The KDE VM profile has no such choice.
 
-## Using the overview
-
-Super + O, `aetherctl overview` or the grid button at the bottom of the sidebar opens it. Click a workspace or window to go there, drag a window onto another workspace to move it, middle-click a window to close it, press Esc to leave. With Waybar active, Super + O only shows a hint.
-
 ## How it works
 
-- `config/hypr/hyprland.lua` starts `~/.local/bin/aether-shell start` instead of Waybar.
-- `aether-shell` (`config/aether/shell.sh`) starts the saved shell and stops the other. Quickshell stays alive with an error overlay when its configuration is broken, so readiness is the shell answering a `ping` IPC call. If that fails, the sidebar is stopped, a notification is shown and Waybar starts for this session while the saved default stays unchanged. The log is `~/.local/state/aether/shell.log`.
-- The QML lives in `config/quickshell/aether/` and is deployed to `~/.config/quickshell/aether/`. `Hypr.qml` builds the rows from Quickshell's Hyprland bindings and issues Lua or legacy dispatchers depending on `Hyprland.usingLua`; `Logic.js` holds the pure logic that `tests/test-shell-logic.js` exercises.
-- Sidebar sections that depend on optional services (media, tray, battery) load independently, so one failing does not take down the sidebar.
+- `config/hypr/hyprland.lua` starts `~/.local/bin/aether-shell start` at login.
+- `aether-shell` (`config/aether/shell.sh`) starts the saved shell. Quickshell always runs from `~/.config/quickshell/aether/` and is told the mode through `AETHER_SHELL_MODE`; in `waybar` mode it only provides the overview, in `sidebar` mode it also draws the persistent sidebar and Waybar is stopped.
+- Quickshell stays alive with an error overlay when its configuration is broken, so readiness is the shell answering a `ping` IPC call. With the Waybar shell a Quickshell failure only costs the overview (you get a notification). With the sidebar shell it falls back to Waybar for that session and the saved default stays unchanged. The log is `~/.local/state/aether/shell.log`.
+- `Hypr.qml` builds the workspace rows from Quickshell's Hyprland bindings and issues Lua or legacy dispatchers depending on `Hyprland.usingLua`; `Logic.js` holds the pure logic that `tests/test-shell-logic.js` exercises. `SidebarPanel.qml` is the widget column shared by the sidebar and the overview.
+- Optional widget sections (media, tray, battery) load independently, so one failing does not take the rest down.
 
 ## Escape hatch
 
-If the sidebar misbehaves: `aetherctl shell waybar` (or, with a broken session, run `~/.local/bin/aether-shell set waybar` from a TTY login).
+`aetherctl shell waybar` returns to plain Waybar plus the overview. With a broken session, run `~/.local/bin/aether-shell set waybar` from a TTY login.
 
 ## Status and limitations
 
@@ -42,4 +48,4 @@ Implemented; runtime acceptance on real Hyprland hardware is pending. The mocked
 
 - Overview card proportions assume the overview's own screen size, so multi-monitor layouts are approximate.
 - Live previews of windows on inactive workspaces can be blank; the window icon is shown instead.
-- Notifications still go through SwayNC; there is no notification card in the sidebar.
+- Notifications still go through SwayNC; there is no notification card.

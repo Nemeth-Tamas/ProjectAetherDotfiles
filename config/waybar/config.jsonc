@@ -10,6 +10,7 @@
   "modules-left": [
     "custom/aether",
     "hyprland/workspaces",
+    "custom/overview",
     "hyprland/window"
   ],
   "modules-center": [
@@ -30,6 +31,11 @@
     "format": "",
     "tooltip-format": "Aether · Applications",
     "on-click": "rofi -show drun"
+  },
+  "custom/overview": {
+    "format": "\uf009",
+    "tooltip-format": "Workspace overview (Super + O)",
+    "on-click": "~/.local/bin/aether-shell overview"
   },
   "hyprland/workspaces": {
     "format": "{icon}",

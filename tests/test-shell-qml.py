@@ -66,6 +66,13 @@ for needed in ("Sidebar", "Overview", "IpcHandler"):
 if 'target: "shell"' not in (root / "shell.qml").read_text() or '"pong"' not in (root / "shell.qml").read_text():
     errors.append("shell.qml must answer the ping IPC that aether-shell uses as its readiness check")
 
+text = (root / "shell.qml").read_text()
+for needed in ("function mode(): string", "AETHER_SHELL_MODE", "withPanel"):
+    if needed not in text:
+        errors.append(f"shell.qml lacks {needed}")
+if "SidebarPanel" not in bare["Overview"]:
+    errors.append("Overview.qml must embed the SidebarPanel widget column for the Waybar shell")
+
 if errors:
     print("\n".join("FAIL " + e for e in errors))
     sys.exit(1)

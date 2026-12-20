@@ -9,7 +9,7 @@ The same frontend also runs on NixOS (bare-metal Hyprland and KDE Plasma VM); se
 ## Documentation
 
 - **[Full keyboard shortcuts and Waybar controls](docs/keyboard-shortcuts.md)**
-- **[Sidebar shell and workspace overview](docs/sidebar.md)**
+- **[Workspace overview and sidebar shell](docs/sidebar.md)**
 - [Btrfs snapshots and recovery](docs/recovery.md)
 - [Router lab preparation and physical acceptance](docs/router-lab.md)
 - [NixOS backend](docs/nixos.md)
@@ -21,9 +21,9 @@ The same frontend also runs on NixOS (bare-metal Hyprland and KDE Plasma VM); se
 
 | Area | Implementation |
 | --- | --- |
-| Bare metal | Hyprland (Lua configuration), Quickshell sidebar with workspace overview or Waybar (both installed; you choose the default), Rofi, Hyprpaper, Hyprlock, Hypridle, SwayNC, SwayOSD |
+| Bare metal | Hyprland (Lua configuration), Waybar with a Quickshell workspace overview (default), or a persistent Quickshell sidebar (both installed; you choose the default), Rofi, Hyprpaper, Hyprlock, Hypridle, SwayNC, SwayOSD |
 | Virtual machines | KDE Plasma with native Aether Tokyo Night palette, shared wallpaper, Papirus-Dark icons, Noto/JetBrains Mono fonts and a floating top panel; further polish in progress |
-| Appearance | Tokyo Night terminal, left sidebar with workspace minimap or floating Waybar, Rofi and Qt palettes; complementary dark GTK theme, Papirus-Dark icons, Adwaita cursors |
+| Appearance | Tokyo Night terminal, floating Waybar, on-demand workspace overview, Rofi and Qt palettes; complementary dark GTK theme, Papirus-Dark icons, Adwaita cursors |
 | Login | Shared Aether SDDM greeter, automatically staged and enabled on both profiles |
 | Shell | Zsh, Starship, Kitty, history/completion autosuggestions, selectable completion menu, syntax highlighting, modern CLI utilities |
 | Networking | NetworkManager, SSH, Wireshark, serial and router-lab tools |
@@ -79,7 +79,7 @@ Without `--apply`, bootstrap prints a plan and makes no changes. With no argumen
 | `--vm` | Select KDE Plasma |
 | `--locale LOCALE` | Select en_US.UTF-8, en_GB.UTF-8 or hu_HU.UTF-8 |
 | `--keyboard LAYOUT` | Select hu, us, gb or de independently of locale |
-| `--shell SHELL` | Hyprland only: `sidebar` (default) or `waybar`. Both are installed; this picks the one that starts at login |
+| `--shell SHELL` | Hyprland only: `waybar` (default) or `sidebar`. Both are installed; this picks the one that starts at login |
 | `--non-interactive` | Use defaults for missing values |
 | `--dry-run` | Print plan without prompting or modifying the host |
 | `--apply` | Apply selected configuration |
@@ -158,7 +158,7 @@ If you are upgrading from the older updater, run `git pull --ff-only origin main
 | `./update.sh --system` | Full official Arch upgrade via sudo pacman -Syu |
 | `./update.sh --desktop` | Fast-forward main, read saved profile and reapply bootstrap (includes full Pacman upgrade) |
 | `./update.sh --apps` | Fast-forward main, install official app updates and review AUR updates |
-| `./update.sh --desktop --shell waybar` | Same, and switch the default desktop shell (`sidebar` or `waybar`; with `--all` or `--desktop` on Hyprland only; otherwise the saved choice is kept) |
+| `./update.sh --desktop --shell waybar` | Same, and switch the default desktop shell (`waybar` or `sidebar`; with `--all` or `--desktop` on Hyprland only; otherwise the saved choice is kept) |
 | `./update.sh --help` | Show available commands |
 
 The default full update preserves the saved profile, locale and keyboard. It runs the existing desktop and application installers in order, so both retain their full Pacman upgrade steps, backups and normal confirmation behavior. Already-current managed AUR packages are skipped without cloning, rebuilding or prompting. Only missing or newer versions require review. Declining a required build, failed metadata checks or failed installations prevent a complete-success message. Use `bash apps.sh --apply --rebuild-aur` for an explicit rebuild if a library ABI change breaks a package. The updater stops on errors. Desktop deployment journals and restores tracked configuration files on failure; package transactions and completed application stages are not automatically rolled back.
@@ -182,8 +182,8 @@ aetherctl snapshot create
 aetherctl charge status
 aetherctl lab status
 aetherctl shell status        # saved default and what is running
-aetherctl shell waybar        # make Waybar the default and swap to it now
-aetherctl shell sidebar       # make the Quickshell sidebar the default and swap to it now
+aetherctl shell waybar        # Waybar + workspace overview (default)
+aetherctl shell sidebar       # persistent Quickshell sidebar instead of Waybar
 aetherctl shell toggle
 aetherctl overview            # workspace overview (also Super + O)
 ```
@@ -476,7 +476,7 @@ templates/            Machine-local NixOS host flake template
 
 ## Rolling back the sidebar shell
 
-The Quickshell sidebar and workspace overview were added on top of commit `7e7de92` ("NixOS VM: provide qdbus6 alias for the KDE appearance and shortcut scripts"), the last Waybar-only state. To go back to it:
+The Quickshell workspace overview and sidebar shell were added on top of commit `7e7de92` ("NixOS VM: provide qdbus6 alias for the KDE appearance and shortcut scripts"), the last Waybar-only state. To go back to it:
 
 ```bash
 git revert --no-edit 7e7de92..HEAD   # keeps history; or: git reset --hard 7e7de92 && git push --force-with-lease origin main
@@ -489,7 +489,7 @@ For a quick fix without reverting, use `aetherctl shell waybar`; see [Sidebar sh
 
 - Physical Arch base and first Hyprland desktop: working on Aether.
 - Rofi, hardware feedback and initial greeter rendering: physically verified.
-- Quickshell sidebar with workspace minimap and overview (Super + O), alongside Waybar with a bootstrap/update/aetherctl switch: implemented; mocked tests pass; runtime acceptance on Hyprland pending.
+- Quickshell workspace overview (Super + O, Waybar button) with an on-demand widget column, plus an optional persistent sidebar shell, selectable via bootstrap/update/aetherctl: implemented; mocked tests pass; runtime acceptance on Hyprland pending.
 - Expanded Waybar, laptop power, snapshots and keyring integration: implemented; complete runtime acceptance pending.
 - KDE VM profile: appearance, greeter, lock screen, shortcuts, command center and shared snapshot provisioning implemented. Window movement, credential unlock, guest enhancements, and clean-checkpoint acceptance remain open.
 - Full router-lab profiles, isolated DHCP/TFTP workflows and recovery tooling: planned.

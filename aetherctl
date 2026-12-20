@@ -11,8 +11,8 @@ Aether Control
   snapshot list | snapshot create
   charge status | adaptive | desk | travel
   lab status
-  shell status | shell sidebar | shell waybar | shell toggle    Hyprland desktop shell (default and live swap)
-  overview                        Toggle the sidebar workspace overview (Super + O)
+  shell status | shell waybar | shell sidebar | shell toggle    Hyprland desktop shell (default and live swap)
+  overview                        Toggle the workspace overview (Super + O)
   nix setup --apply | nix init | nix develop [args...] | nix status
   nixos status | nixos switch | nixos upgrade     NixOS only: system layer (scripts/nixos.sh)
 HELP

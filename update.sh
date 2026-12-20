@@ -3,13 +3,13 @@ set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 usage() {
     printf '%s\n' \
-        'Usage: update.sh [--all|--system|--desktop|--apps] [--shell sidebar|waybar]' \
+        'Usage: update.sh [--all|--system|--desktop|--apps] [--shell waybar|sidebar]' \
         '       update.sh --help' \
         'Default / --all: pull main, upgrade and redeploy the saved desktop, then update applications (including reviewed AUR updates).' \
         '--system: official Arch packages only (NixOS: update all flake inputs and switch).' \
         '--desktop: pull main and redeploy the saved desktop profile.' \
         '--apps: pull main and update engineering applications.' \
-        '--shell: with --all or --desktop on Hyprland, make sidebar or waybar the default desktop shell (default: keep the saved one).'
+        '--shell: with --all or --desktop on Hyprland, make waybar or sidebar the default desktop shell (default: keep the saved one).'
 }
 mode=--all
 shell_override=
@@ -68,7 +68,7 @@ load_profile() {
     # The shell choice exists for Hyprland only; an unset or unknown saved value means the default.
     if [[ "$profile" == bare-metal ]]; then
         if [[ -n "$shell_override" ]]; then shell=$shell_override; fi
-        case "$shell" in sidebar|waybar) ;; *) shell=sidebar ;; esac
+        case "$shell" in sidebar|waybar) ;; *) shell=waybar ;; esac
         export AETHER_SHELL=$shell
     elif [[ -n "$shell_override" ]]; then
         echo '--shell applies to the Hyprland (bare-metal) profile only' >&2; exit 1

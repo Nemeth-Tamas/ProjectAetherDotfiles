@@ -1,6 +1,6 @@
 -- Project Aether: Hyprland 0.57+ (Lua)
--- aether-shell starts the saved desktop shell (Quickshell sidebar or Waybar); change it with
--- `aetherctl shell sidebar|waybar|toggle`.
+-- aether-shell starts Waybar plus the Quickshell workspace overview (default), or the persistent
+-- Quickshell sidebar; change it with `aetherctl shell waybar|sidebar|toggle`.
 local aether_shell = (os.getenv("HOME") or "") .. "/.local/bin/aether-shell"
 hl.env("QT_QPA_PLATFORMTHEME", "qt5ct:qt6ct")
 hl.env("XCURSOR_THEME", "Adwaita")
@@ -52,7 +52,7 @@ hl.bind("SUPER + Tab", function() cycle_window(true) end)
 hl.bind("SUPER + SHIFT + Tab", function() cycle_window(false) end)
 hl.bind("SUPER + SHIFT + Q", hl.dsp.exit())
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
--- Workspace overview of the sidebar shell (no-op with Waybar). Super + 1..9 below switches instantly.
+-- Workspace overview (works with both shells). Super + 1..9 below switches instantly.
 hl.bind("SUPER + O", hl.dsp.exec_cmd(aether_shell .. " overview"))
 hl.bind("Print", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume +5 --max-volume 100"), { repeating = true })

@@ -42,7 +42,7 @@ check independent-locale locale=en_GB.UTF-8 --keyboard de --locale en_GB.UTF-8 -
 check theme "theme=Tokyo Night" --dry-run
 check plan-only mode=plan-only --dry-run
 check no-changes 'No changes made.' --dry-run
-check shell-default shell=sidebar --bare-metal --dry-run
+check shell-default shell=waybar --bare-metal --dry-run
 check shell-waybar shell=waybar --bare-metal --shell waybar --dry-run
 check shell-sidebar shell=sidebar --bare-metal --shell sidebar --dry-run
 export AETHER_TEST_VIRT=vm

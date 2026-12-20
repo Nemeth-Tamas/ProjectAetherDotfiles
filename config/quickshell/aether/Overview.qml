@@ -4,13 +4,17 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 
-// Full-screen workspace overview: a vertical strip of workspace cards with live window previews.
-// Click a card or window to switch, middle-click a window to close it, drag a window onto another
-// card to move it, scroll to browse. Super + 1..9 keeps switching instantly, with or without it.
+// Full-screen workspace overview: every workspace as a wide card, stacked one below the other,
+// with live window previews. Click a card or window to switch, middle-click a window to close it,
+// drag a window onto another card to move it, scroll to browse. Super + 1..9 keeps switching
+// instantly, with or without it.
+// With the Waybar shell the widget column (clock, media, tray, battery, launchers) slides in on the
+// left only while the overview is open (withPanel). With the persistent sidebar it is already there.
 PanelWindow {
     id: win
 
     property bool open: false
+    property bool withPanel: true
 
     signal closeRequested()
 
@@ -44,8 +48,8 @@ PanelWindow {
         left: true
         right: true
     }
-    // Leave the sidebar uncovered so its minimap keeps working while the overview is open.
-    margins.left: Theme.sidebarWindowWidth
+    // Leave the persistent sidebar uncovered so its minimap keeps working while the overview is open.
+    margins.left: win.withPanel ? 0 : Theme.sidebarWindowWidth
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
 
@@ -80,7 +84,8 @@ PanelWindow {
         readonly property real screenWidth: win.screen ? win.screen.width : 1920
         readonly property real screenHeight: win.screen ? win.screen.height : 1080
         readonly property real aspect: stage.screenWidth / stage.screenHeight
-        readonly property real cardHeight: Math.min(stage.height * 0.46, (stage.width * 0.62) / stage.aspect)
+        readonly property real areaWidth: stage.width - panelHolder.width
+        readonly property real cardHeight: Math.min(stage.height * 0.46, (stage.areaWidth * 0.62) / stage.aspect)
         readonly property real cardWidth: stage.cardHeight * stage.aspect
         readonly property real zoom: stage.cardWidth / stage.screenWidth
 
@@ -123,7 +128,10 @@ PanelWindow {
         ListView {
             id: list
 
-            anchors.fill: parent
+            anchors.left: panelHolder.right
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
             clip: true
             // Wheel and keys drive the view; flicking would steal drags from the window tiles.
             interactive: false
@@ -169,8 +177,31 @@ PanelWindow {
             }
         }
 
+        // Widget column, only present while the overview is open and the sidebar is not running.
+        Item {
+            id: panelHolder
+
+            visible: win.withPanel
+            width: win.withPanel ? Theme.sidebarWindowWidth : 0
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+
+            // Swallow clicks on the gaps so they do not close the overview.
+            MouseArea {
+                anchors.fill: parent
+            }
+
+            SidebarPanel {
+                anchors.fill: parent
+                parentWindow: win
+                showMinimap: false
+                showOverviewButton: false
+            }
+        }
+
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.horizontalCenter: list.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 14
             text: "Esc close   1-9 jump   scroll browse   drag a window onto a workspace to move it   middle-click closes"

@@ -121,15 +121,15 @@ shell_is() {
     }
     printf 'PASS updater shell %s\n' "$name"
 }
-printf 'profile=bare-metal\nlocale=en_US.UTF-8\nkeyboard=hu\nshell=waybar\n' > "$profile"
-shell_is saved-shell shell=waybar 0 --desktop
-shell_is override-sidebar shell=sidebar 0 --desktop --shell sidebar
-shell_is override-order shell=sidebar 0 --shell sidebar --desktop
+printf 'profile=bare-metal\nlocale=en_US.UTF-8\nkeyboard=hu\nshell=sidebar\n' > "$profile"
+shell_is saved-shell shell=sidebar 0 --desktop
+shell_is override-waybar shell=waybar 0 --desktop --shell waybar
+shell_is override-order shell=waybar 0 --shell waybar --desktop
 shell_is override-all shell=waybar 0 --all --shell waybar
 printf 'profile=bare-metal\nlocale=en_US.UTF-8\nkeyboard=hu\n' > "$profile"
-shell_is default-when-unsaved shell=sidebar 0 --desktop
+shell_is default-when-unsaved shell=waybar 0 --desktop
 printf 'profile=bare-metal\nlocale=en_US.UTF-8\nkeyboard=hu\nshell=garbage\n' > "$profile"
-shell_is invalid-saved-falls-back shell=sidebar 0 --desktop
+shell_is invalid-saved-falls-back shell=waybar 0 --desktop
 shell_is bad-value '' 2 --desktop --shell xyz
 shell_is system-rejects-shell '' 2 --system --shell waybar
 shell_is apps-rejects-shell '' 2 --apps --shell waybar
