@@ -3,6 +3,7 @@ hyprpaper
 hyprlock
 hyprpolkitagent
 waybar
+quickshell
 cliphist
 swaync
 thunar

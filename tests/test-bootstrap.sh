@@ -42,6 +42,9 @@ check independent-locale locale=en_GB.UTF-8 --keyboard de --locale en_GB.UTF-8 -
 check theme "theme=Tokyo Night" --dry-run
 check plan-only mode=plan-only --dry-run
 check no-changes 'No changes made.' --dry-run
+check shell-default shell=sidebar --bare-metal --dry-run
+check shell-waybar shell=waybar --bare-metal --shell waybar --dry-run
+check shell-sidebar shell=sidebar --bare-metal --shell sidebar --dry-run
 export AETHER_TEST_VIRT=vm
 check vm-auto profile=vm --dry-run
 check explicit-override profile=bare-metal --bare-metal --dry-run
@@ -51,4 +54,7 @@ reject missing-value --locale
 reject missing-before-option --keyboard --vm
 reject conflicting-target --vm --bare-metal
 reject unknown-option --install
+reject bad-shell --bare-metal --shell xyz --dry-run
+reject missing-shell-value --bare-metal --shell
+reject vm-shell --vm --shell waybar --dry-run
 printf '=== %s CLI TESTS PASSED ===\n' "$passed"

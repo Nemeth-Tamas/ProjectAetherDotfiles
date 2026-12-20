@@ -11,6 +11,8 @@ Aether Control
   snapshot list | snapshot create
   charge status | adaptive | desk | travel
   lab status
+  shell status | shell sidebar | shell waybar | shell toggle    Hyprland desktop shell (default and live swap)
+  overview                        Toggle the sidebar workspace overview (Super + O)
   nix setup --apply | nix init | nix develop [args...] | nix status
   nixos status | nixos switch | nixos upgrade     NixOS only: system layer (scripts/nixos.sh)
 HELP
@@ -66,6 +68,21 @@ case "${1:---help}" in
     lab)
         [[ $# == 2 && $2 == status ]] || exit 2
         exec bash "$repo/scripts/check-workstation.sh" ;;
+    shell)
+        case "${2:-}" in
+            status|toggle) [[ $# == 2 ]] || exit 2; verb=$2 ;;
+            sidebar|waybar) [[ $# == 2 ]] || exit 2; verb="set $2" ;;
+            *) usage; exit 2 ;;
+        esac
+        shell_bin="$HOME/.local/bin/aether-shell"
+        [[ -x "$shell_bin" ]] || shell_bin="$repo/config/aether/shell.sh"
+        # shellcheck disable=SC2086
+        exec bash "$shell_bin" $verb ;;
+    overview)
+        [[ $# == 1 ]] || exit 2
+        shell_bin="$HOME/.local/bin/aether-shell"
+        [[ -x "$shell_bin" ]] || shell_bin="$repo/config/aether/shell.sh"
+        exec bash "$shell_bin" overview ;;
     nix)
         shift
         exec bash "$repo/scripts/nix-project.sh" "$@" ;;

@@ -58,6 +58,7 @@
   "hyprlock": "hyprlock",
   "hyprpolkitagent": "hyprpolkitagent",
   "waybar": "waybar",
+  "quickshell": "quickshell",
   "cliphist": "cliphist",
   "swaync": "swaynotificationcenter",
   "thunar": "thunar",

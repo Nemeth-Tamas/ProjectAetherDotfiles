@@ -12,16 +12,20 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y shellcheck lua5.4
       - name: Static validation
         run: |
-          shellcheck -e SC1090,SC1091 aetherctl scripts/install.sh scripts/lock.sh scripts/nix-project.sh update.sh
+          shellcheck -e SC1090,SC1091 aetherctl scripts/install.sh scripts/lock.sh scripts/nix-project.sh update.sh bootstrap.sh config/aether/shell.sh tests/test-shell.sh
           luac -p config/hypr/hyprland.lua
           bash tests/test-systemd-units.sh
           python3 -m py_compile scripts/deployment.py scripts/apply-kde-shortcuts.py system/aether-charge
           python3 -m json.tool config/waybar/config.jsonc >/dev/null
+          python3 tests/test-shell-qml.py
       - name: Mocked deployment and CLI validation
         run: |
           python3 tests/test-deployment.py
           bash tests/test-control.sh
           bash tests/test-update.sh
+          bash tests/test-bootstrap.sh
+          bash tests/test-shell.sh
+          node tests/test-shell-logic.js
   arch-plan:
     runs-on: ubuntu-latest
     container: archlinux:latest

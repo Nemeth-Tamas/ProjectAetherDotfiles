@@ -100,4 +100,41 @@ export AETHER_TEST_BOOTSTRAP_RC=8
 check "$sync"$'\n'"$desktop" 8
 unset AETHER_TEST_BOOTSTRAP_RC
 unset AETHER_OS_RELEASE
+# --shell: the bootstrap call stays identical; the choice travels in AETHER_SHELL.
+cat > "$tmp/repo/bootstrap.sh" <<'STUB'
+#!/usr/bin/env bash
+printf 'bootstrap %s\n' "$*" >> "$AETHER_TEST_LOG"
+printf 'shell=%s\n' "${AETHER_SHELL-unset}" >> "$AETHER_TEST_ENV"
+STUB
+export AETHER_TEST_ENV="$tmp/env"
+shell_is() {
+    local name=$1 expected=$2 rc=$3
+    shift 3
+    : > "$AETHER_TEST_ENV"
+    : > "$AETHER_TEST_LOG"
+    local actual=0
+    bash "$tmp/repo/update.sh" "$@" > "$tmp/output" 2>&1 || actual=$?
+    [[ "$actual" == "$rc" && $(cat "$AETHER_TEST_ENV") == "$expected" ]] || {
+        printf 'FAIL updater shell %s: exit %s env %s\n' "$name" "$actual" "$(cat "$AETHER_TEST_ENV")"
+        cat "$tmp/output"
+        exit 1
+    }
+    printf 'PASS updater shell %s\n' "$name"
+}
+printf 'profile=bare-metal\nlocale=en_US.UTF-8\nkeyboard=hu\nshell=waybar\n' > "$profile"
+shell_is saved-shell shell=waybar 0 --desktop
+shell_is override-sidebar shell=sidebar 0 --desktop --shell sidebar
+shell_is override-order shell=sidebar 0 --shell sidebar --desktop
+shell_is override-all shell=waybar 0 --all --shell waybar
+printf 'profile=bare-metal\nlocale=en_US.UTF-8\nkeyboard=hu\n' > "$profile"
+shell_is default-when-unsaved shell=sidebar 0 --desktop
+printf 'profile=bare-metal\nlocale=en_US.UTF-8\nkeyboard=hu\nshell=garbage\n' > "$profile"
+shell_is invalid-saved-falls-back shell=sidebar 0 --desktop
+shell_is bad-value '' 2 --desktop --shell xyz
+shell_is system-rejects-shell '' 2 --system --shell waybar
+shell_is apps-rejects-shell '' 2 --apps --shell waybar
+shell_is duplicate-mode '' 2 --desktop --apps
+printf 'profile=vm\nlocale=en_GB.UTF-8\nkeyboard=hu\n' > "$profile"
+shell_is vm-unset shell=unset 0 --desktop
+shell_is vm-rejects-shell '' 1 --desktop --shell waybar
 echo '=== UPDATER TESTS PASSED (mocked) ==='

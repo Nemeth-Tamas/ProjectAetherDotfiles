@@ -17,4 +17,16 @@ aether_lock
 if env -u AETHER_LOCK_HELD bash -c 'source "$1"; aether_lock' _ "$repo/scripts/lock.sh"; then
     echo 'FAIL concurrent lock' >&2; exit 1
 fi
+# aetherctl shell: argument validation and delegation to aether-shell.
+mkdir -p "$HOME/.local/bin"
+printf '#!/usr/bin/env bash\nprintf "aether-shell %%s\\n" "$*" > "$HOME/shell-call"\n' > "$HOME/.local/bin/aether-shell"
+chmod +x "$HOME/.local/bin/aether-shell"
+bash "$repo/aetherctl" shell waybar
+[[ $(cat "$HOME/shell-call") == 'aether-shell set waybar' ]] || { echo 'FAIL aetherctl shell waybar' >&2; exit 1; }
+bash "$repo/aetherctl" shell toggle
+[[ $(cat "$HOME/shell-call") == 'aether-shell toggle' ]] || { echo 'FAIL aetherctl shell toggle' >&2; exit 1; }
+bash "$repo/aetherctl" overview
+[[ $(cat "$HOME/shell-call") == 'aether-shell overview' ]] || { echo 'FAIL aetherctl overview' >&2; exit 1; }
+if bash "$repo/aetherctl" shell bogus >/dev/null 2>&1; then echo 'FAIL aetherctl shell bogus accepted' >&2; exit 1; fi
+if bash "$repo/aetherctl" shell sidebar extra >/dev/null 2>&1; then echo 'FAIL aetherctl shell extra arg accepted' >&2; exit 1; fi
 echo 'PASS CLI, Nix template non-overwrite and lock contention'

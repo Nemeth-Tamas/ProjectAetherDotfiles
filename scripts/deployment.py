@@ -84,6 +84,9 @@ def paths(profile):
                 "rofi-window"] + [a for a in actions if profile != "vm" or not a.startswith("clipboard")]]
     if profile == "bare-metal":
         result.append(HOME / ".local/bin/aether-idle-suspend")
+        result.append(HOME / ".local/bin/aether-shell")
+        result += [CONFIG / "quickshell/aether" / f.name
+                   for f in sorted((REPO / "config/quickshell/aether").iterdir()) if f.is_file()]
     else:
         result += [DATA / "color-schemes/AetherTokyoNight.colors",
                    HOME / ".local/bin/aether-kde-appearance",

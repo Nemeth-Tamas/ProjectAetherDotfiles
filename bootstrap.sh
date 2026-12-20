@@ -10,11 +10,13 @@ Usage: bash bootstrap.sh [options]
   --bare-metal          Hyprland profile
   --locale LOCALE       en_US.UTF-8, en_GB.UTF-8 or hu_HU.UTF-8
   --keyboard LAYOUT     hu, us, gb or de
+  --shell SHELL         Hyprland desktop shell: sidebar (default) or waybar; both are installed
   --non-interactive     Use defaults for unspecified settings
   --dry-run             Print plan without prompting or changing the system
   --apply               Install selected profile and configure the current user
   --help                Show this help
-Defaults: English (US), hu keyboard on bare metal, us on VM.
+Defaults: English (US), hu keyboard on bare metal, us on VM, sidebar shell on bare metal.
+Change the shell later with: aetherctl shell sidebar|waybar|toggle
 Without --apply, no packages or configuration are changed.
 HELP
 }
@@ -22,6 +24,7 @@ die() { printf 'Error: %s\n' "$*" >&2; exit 2; }
 profile=
 locale=
 keyboard=
+shell=${AETHER_SHELL:-}
 noninteractive=0
 apply=0
 dryrun=0
@@ -35,6 +38,10 @@ while (( $# )); do
         --locale|--keyboard)
             (( $# >= 2 )) && [[ "$2" != --* && -n "$2" ]] || die "Missing value for $1"
             if [[ "$1" == --locale ]]; then locale=$2; else keyboard=$2; fi
+            shift 2 ;;
+        --shell)
+            (( $# >= 2 )) && [[ "$2" != --* && -n "$2" ]] || die "Missing value for $1"
+            shell=$2
             shift 2 ;;
         --dry-run) dryrun=1; noninteractive=1; shift ;;
         --non-interactive) noninteractive=1; shift ;;
@@ -87,14 +94,32 @@ case "$keyboard" in
     hu|us|gb|de) ;;
     *) die "Unsupported keyboard: $keyboard" ;;
 esac
+if [[ "$profile" == bare-metal ]]; then
+    if [[ -z "$shell" ]]; then
+        shell=sidebar
+        if [[ -t 0 && -t 1 && "$noninteractive" == 0 ]]; then
+            printf 'Desktop shell [sidebar/waybar] (%s): ' "$shell"
+            read -r answer
+            if [[ -n "$answer" ]]; then shell=$answer; fi
+        fi
+    fi
+    case "$shell" in
+        sidebar|waybar) ;;
+        *) die "Unsupported shell: $shell" ;;
+    esac
+elif [[ -n "$shell" ]]; then
+    die '--shell applies to the Hyprland (bare-metal) profile only'
+fi
 if [[ "$detected" == vm && "$profile" == bare-metal ]]; then
     printf 'Warning: Hyprland explicitly selected on a detected VM.\n' >&2
 fi
 printf '=== PROJECT AETHER / M3.2 ===\n'
 printf 'profile=%s\ndesktop=%s\nlocale=%s\nkeyboard=%s\n' "$profile" "$desktop" "$locale" "$keyboard"
+if [[ "$profile" == bare-metal ]]; then printf 'shell=%s\n' "$shell"; fi
 printf 'theme=Tokyo Night\n'
 if (( apply )); then
     printf 'mode=apply\n'
+    if [[ "$profile" == bare-metal ]]; then export AETHER_SHELL=$shell; else unset AETHER_SHELL; fi
     exec bash "$(dirname "${BASH_SOURCE[0]}")/scripts/install.sh" "$profile" "$locale" "$keyboard"
 fi
 printf 'mode=plan-only\nNo changes made.\n'

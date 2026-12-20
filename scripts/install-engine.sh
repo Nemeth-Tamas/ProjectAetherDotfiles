@@ -131,6 +131,12 @@ if [[ "$profile" == bare-metal ]]; then
     deploy "$tmp/hyprpaper.conf" "$config_home/hypr/hyprpaper.conf" hypr/hyprpaper.conf
     deploy "$repo/config/waybar/config.jsonc" "$config_home/waybar/config.jsonc" waybar/config.jsonc
     deploy "$repo/config/waybar/style.css" "$config_home/waybar/style.css" waybar/style.css
+    # Both desktop shells are always installed; the saved `shell=` choice only selects which one starts.
+    for qml in "$repo"/config/quickshell/aether/*; do
+        deploy "$qml" "$config_home/quickshell/aether/$(basename "$qml")" "quickshell/aether/$(basename "$qml")"
+    done
+    deploy "$repo/config/aether/shell.sh" "$HOME/.local/bin/aether-shell" aether/shell.sh
+    chmod 755 "$HOME/.local/bin/aether-shell"
     deploy "$repo/config/aether/aether-clipboard.service" "$config_home/systemd/user/aether-clipboard.service" systemd/user/aether-clipboard.service
     systemctl --user daemon-reload || true
     if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
@@ -198,7 +204,19 @@ bash "$repo/scripts/ensure-nix.sh"
 sudo systemctl enable sddm.service
 sudo systemctl set-default graphical.target
 fi
+previous_shell=
+if [[ -r "$state/profile" ]]; then previous_shell=$(sed -n 's/^shell=//p' "$state/profile" | tail -n 1); fi
+shell_choice=
+if [[ "$profile" == bare-metal ]]; then
+    shell_choice=${AETHER_SHELL:-$previous_shell}
+    case "$shell_choice" in sidebar|waybar) ;; *) shell_choice=sidebar ;; esac
+fi
 printf 'profile=%s\nlocale=%s\nkeyboard=%s\n' "$profile" "$locale" "$keyboard" > "$state/profile"
+if [[ -n "$shell_choice" ]]; then printf 'shell=%s\n' "$shell_choice" >> "$state/profile"; fi
+# Swap the running shell right away when the default changed inside a live Hyprland session.
+if [[ -n "$shell_choice" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" && "$shell_choice" != "${previous_shell:-sidebar}" ]]; then
+    "$HOME/.local/bin/aether-shell" start || echo 'Desktop shell swap failed; run: aetherctl shell status' >&2
+fi
 echo '=== AETHER INSTALL COMPLETE ==='
 echo "Log: $log"
 echo "Backup: $backup"

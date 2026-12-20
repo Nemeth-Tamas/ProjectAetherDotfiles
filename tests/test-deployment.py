@@ -18,6 +18,18 @@ class DeploymentTest(unittest.TestCase):
         self.addCleanup(patch.stopall)
         patch.object(d, "STATE", self.root / "state").start()
 
+    def test_shell_files_are_managed_on_bare_metal_only(self):
+        bare = {str(p) for p in d.paths("bare-metal")}
+        vm = {str(p) for p in d.paths("vm")}
+        qml = sorted((d.REPO / "config/quickshell/aether").iterdir())
+        self.assertTrue(qml)
+        for f in qml:
+            self.assertIn(str(d.CONFIG / "quickshell/aether" / f.name), bare)
+        self.assertIn(str(d.HOME / ".local/bin/aether-shell"), bare)
+        self.assertFalse([p for p in vm if "quickshell" in p or p.endswith("aether-shell")])
+        # Waybar remains installed as the alternative shell.
+        self.assertIn(str(d.CONFIG / "waybar/config.jsonc"), bare)
+
     def test_existing_missing_symlink(self):
         a, b, c = [self.root / name for name in ("a", "b", "c")]
         a.write_text("before")

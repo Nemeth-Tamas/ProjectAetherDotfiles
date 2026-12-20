@@ -1,0 +1,182 @@
+pragma ComponentBehavior: Bound
+
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+
+// Full-screen workspace overview: a vertical strip of workspace cards with live window previews.
+// Click a card or window to switch, middle-click a window to close it, drag a window onto another
+// card to move it, scroll to browse. Super + 1..9 keeps switching instantly, with or without it.
+PanelWindow {
+    id: win
+
+    property bool open: false
+
+    signal closeRequested()
+
+    // Rows plus a trailing card for the lowest unused workspace.
+    readonly property var cards: Hypr.freeId > 0
+        ? Hypr.rows.concat([{ id: Hypr.freeId, urgent: false, windows: [], isNew: true }])
+        : Hypr.rows
+
+    function activeIndex() {
+        for (let i = 0; i < win.cards.length; i++) {
+            if (win.cards[i].id === Hypr.focusedId)
+                return i;
+        }
+        return 0;
+    }
+
+    function step(delta) {
+        let next = list.currentIndex + delta;
+        list.currentIndex = Math.max(0, Math.min(win.cards.length - 1, next));
+    }
+
+    function choose(workspaceId) {
+        Hypr.focusWorkspace(workspaceId);
+        win.closeRequested();
+    }
+
+    visible: win.open
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+    // Leave the sidebar uncovered so its minimap keeps working while the overview is open.
+    margins.left: Theme.sidebarWindowWidth
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: win.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    onOpenChanged: {
+        if (win.open) {
+            Hypr.refresh();
+            list.currentIndex = win.activeIndex();
+        }
+    }
+
+    // Switching workspace by any other means (Super + 1..9, the sidebar) ends the overview.
+    Connections {
+        target: Hypr
+
+        function onFocusedIdChanged() {
+            if (win.open)
+                win.closeRequested();
+        }
+    }
+
+    Timer {
+        id: wheelCooldown
+        interval: 160
+    }
+
+    Rectangle {
+        id: stage
+
+        readonly property real screenWidth: win.screen ? win.screen.width : 1920
+        readonly property real screenHeight: win.screen ? win.screen.height : 1080
+        readonly property real aspect: stage.screenWidth / stage.screenHeight
+        readonly property real cardHeight: Math.min(stage.height * 0.46, (stage.width * 0.62) / stage.aspect)
+        readonly property real cardWidth: stage.cardHeight * stage.aspect
+        readonly property real zoom: stage.cardWidth / stage.screenWidth
+
+        anchors.fill: parent
+        color: Theme.scrim
+        focus: true
+
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Escape) {
+                win.closeRequested();
+            } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                win.choose(event.key - Qt.Key_0);
+            } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Left) {
+                win.step(-1);
+            } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Right) {
+                win.step(1);
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                if (win.cards.length > 0)
+                    win.choose(win.cards[list.currentIndex].id);
+            } else {
+                return;
+            }
+            event.accepted = true;
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: win.closeRequested()
+        }
+
+        WheelHandler {
+            onWheel: event => {
+                if (wheelCooldown.running || event.angleDelta.y === 0)
+                    return;
+                wheelCooldown.restart();
+                win.step(event.angleDelta.y > 0 ? -1 : 1);
+            }
+        }
+
+        ListView {
+            id: list
+
+            anchors.fill: parent
+            clip: true
+            // Wheel and keys drive the view; flicking would steal drags from the window tiles.
+            interactive: false
+            spacing: 28
+            model: win.cards
+            highlightRangeMode: ListView.StrictlyEnforceRange
+            preferredHighlightBegin: (list.height - stage.cardHeight) / 2
+            preferredHighlightEnd: (list.height + stage.cardHeight) / 2
+            highlightMoveDuration: 200
+
+            delegate: Item {
+                id: slot
+
+                required property var modelData
+                required property int index
+
+                width: list.width
+                height: stage.cardHeight
+                z: card.dragging ? 100 : 0
+                opacity: slot.index === list.currentIndex ? 1 : 0.55
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 150
+                    }
+                }
+
+                WorkspaceCard {
+                    id: card
+
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: stage.cardWidth
+                    height: stage.cardHeight
+                    row: slot.modelData
+                    zoom: stage.zoom
+                    live: win.open && Math.abs(slot.index - list.currentIndex) <= 1
+                    onWorkspaceChosen: workspaceId => win.choose(workspaceId)
+                    onWindowChosen: address => {
+                        Hypr.focusWindow(address);
+                        win.closeRequested();
+                    }
+                }
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 14
+            text: "Esc close   1-9 jump   scroll browse   drag a window onto a workspace to move it   middle-click closes"
+            color: Theme.muted
+            font.family: Theme.font
+            font.pixelSize: 11
+        }
+    }
+}
