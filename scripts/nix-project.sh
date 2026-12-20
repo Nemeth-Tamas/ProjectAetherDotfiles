@@ -5,8 +5,9 @@ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 case "${1:-}" in
     setup)
         [[ $# == 2 && $2 == --apply ]] || { echo 'Use nix setup --apply to install and enable Nix.'; exit 2; }
-        source /etc/os-release
-        [[ "$ID" == arch ]] || { echo 'Arch Linux required.'; exit 1; }
+        source "$repo/scripts/platform.sh"
+        aether_require_supported_os
+        if [[ "$AETHER_OS" == nixos ]]; then echo 'Nix is part of NixOS; nothing to install.'; exit 0; fi
         source "$repo/scripts/lock.sh"
         aether_lock
         sudo pacman -Syu --needed nix
@@ -17,7 +18,10 @@ case "${1:-}" in
     status)
         [[ $# == 1 ]] || exit 2
         nix --version
-        systemctl is-active nix-daemon.service
+        source "$repo/scripts/platform.sh"
+        aether_detect_os
+        # NixOS starts the daemon on demand through its socket.
+        if [[ "$AETHER_OS" == nixos ]]; then systemctl is-active nix-daemon.socket; else systemctl is-active nix-daemon.service; fi
         ;;
     init)
         [[ $# == 1 ]] || exit 2

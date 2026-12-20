@@ -7,9 +7,9 @@ case "$profile" in bare-metal|vm) ;; *) exit 2;; esac
 case "$locale" in en_US.UTF-8|en_GB.UTF-8|hu_HU.UTF-8) ;; *) exit 2;; esac
 case "$keyboard" in hu|us|gb|de) ;; *) exit 2;; esac
 (( EUID != 0 )) || { echo 'Run as the intended desktop user, not root.'; exit 1; }
-source /etc/os-release
-[[ "$ID" == arch ]] || { echo 'Arch Linux required.'; exit 1; }
 repo=$(cd "$(dirname "$0")/.." && pwd)
+source "$repo/scripts/platform.sh"
+aether_require_supported_os
 state="$HOME/.local/state/aether"
 backup=$(mktemp -d "$HOME/.aether-backup.XXXXXXXX")
 mkdir -p "$state"
@@ -19,6 +19,7 @@ trap 'rc=$?; echo "Install failed at line $LINENO (exit $rc); log: $log; backup:
 echo "=== AETHER INSTALL / $profile ==="
 echo "Backup: $backup"
 sudo -v
+if [[ "$AETHER_OS" == arch ]]; then
 manifest=hyprland
 [[ "$profile" != vm ]] || manifest=kde
 mapfile -t packages < <(cat "$repo/packages/shared.txt" "$repo/packages/$manifest.txt" | grep -Ev '^[[:space:]]*(#|$)' | sort -u)
@@ -44,6 +45,10 @@ sudo localectl set-locale "LANG=$locale"
 case "$keyboard" in gb) console=uk;; de) console=de-latin1;; *) console=$keyboard;; esac
 sudo localectl --no-convert set-keymap "$console"
 sudo localectl --no-convert set-x11-keymap "$keyboard"
+else
+echo '=== PACKAGES, LOCALE AND KEYBOARD ==='
+echo 'Managed by the NixOS configuration (scripts/nixos.sh); skipping pacman and localectl.'
+fi
 
 echo '=== USER CONFIGURATION ==='
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -70,7 +75,7 @@ deploy "$repo/config/starship.toml" "$config_home/starship.toml" starship.toml
 # Per-user Nix settings enable flakes without editing the system-wide /etc/nix/nix.conf.
 deploy "$repo/config/nix/nix.conf" "$config_home/nix/nix.conf" nix/nix.conf
 deploy "$repo/config/zshrc" "$HOME/.zshrc" zshrc
-sudo chsh -s /usr/bin/zsh "$USER"
+if [[ "$AETHER_OS" == arch ]]; then sudo chsh -s /usr/bin/zsh "$USER"; fi
 
 echo '=== SHARED WALLPAPER ==='
 if [[ -f "$config_home/aether/wallpaper.png" ]]; then
@@ -146,7 +151,7 @@ if [[ "$profile" == bare-metal ]]; then
     if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         hyprctl hyprpaper wallpaper ",$config_home/aether/wallpaper.png,cover" || echo "Wallpaper refresh deferred to next Hyprland login."
     fi
-    bash "$repo/scripts/install-system.sh"
+    if [[ "$AETHER_OS" == arch ]]; then bash "$repo/scripts/install-system.sh"; fi
     rm -rf "$tmp"
 else
     echo '=== KDE APPEARANCE ==='
@@ -174,14 +179,17 @@ else
         kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$keyboard"
     fi
 fi
+if [[ "$AETHER_OS" == arch ]]; then
 echo '=== SHARED SNAPSHOT PROVISIONING ==='
 bash "$repo/scripts/install-snapshots.sh"
+fi
 echo '=== SHARED SDDM GREETER ==='
 if [[ -f /etc/sddm.conf.d/90-aether-theme.conf ]]; then
     sudo cp -a /etc/sddm.conf.d/90-aether-theme.conf "$backup/90-aether-theme.conf"
 fi
 bash "$repo/scripts/install-greeter.sh" --stage
 bash "$repo/scripts/install-greeter.sh" --enable
+if [[ "$AETHER_OS" == arch ]]; then
 echo '=== SERVICES ==='
 # Preserve the existing network and SSH setup; never restart them over SSH.
 sudo systemctl enable NetworkManager.service sshd.service bluetooth.service
@@ -189,6 +197,7 @@ sudo systemctl enable NetworkManager.service sshd.service bluetooth.service
 bash "$repo/scripts/ensure-nix.sh"
 sudo systemctl enable sddm.service
 sudo systemctl set-default graphical.target
+fi
 printf 'profile=%s\nlocale=%s\nkeyboard=%s\n' "$profile" "$locale" "$keyboard" > "$state/profile"
 echo '=== AETHER INSTALL COMPLETE ==='
 echo "Log: $log"

@@ -1,0 +1,27 @@
+name: NixOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  nixos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Package map and system-layer tests
+        run: |
+          bash tests/test-nixos-packages.sh
+          bash tests/test-nixos-flow.sh
+      - name: Evaluate both profiles
+        run: |
+          nix flake check --no-build
+          for host in aether-test-vm aether-test-bare-metal; do
+            nix eval --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
+            echo
+          done

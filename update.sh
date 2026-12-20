@@ -5,7 +5,7 @@ usage() {
     printf '%s\n' \
         'Usage: update.sh [--all|--system|--desktop|--apps|--help]' \
         'Default / --all: pull main, upgrade and redeploy the saved desktop, then update applications (including reviewed AUR updates).' \
-        '--system: official Arch packages only.' \
+        '--system: official Arch packages only (NixOS: update all flake inputs and switch).' \
         '--desktop: pull main and redeploy the saved desktop profile.' \
         '--apps: pull main and update engineering applications.'
 }
@@ -20,6 +20,8 @@ esac
 
 source "$repo/scripts/lock.sh"
 aether_lock
+source "$repo/scripts/platform.sh"
+aether_detect_os
 
 sync_repo() {
     [[ $(git -C "$repo" branch --show-current) == main ]] || { echo 'Switch to main before updating.' >&2; exit 1; }
@@ -52,7 +54,12 @@ load_profile() {
 }
 case "$mode" in
     --system)
-        sudo pacman -Syu
+        if [[ "$AETHER_OS" == nixos ]]; then
+            # Equivalent of a full Arch upgrade: update every flake input, including nixpkgs.
+            bash "$repo/scripts/nixos.sh" upgrade
+        else
+            sudo pacman -Syu
+        fi
         ;;
     --all|--desktop)
         load_profile
@@ -60,8 +67,11 @@ case "$mode" in
         sync_repo
         echo "=== AETHER: SYSTEM AND DESKTOP ($profile) ==="
         # Bootstrap performs a full official package upgrade and backs up managed files.
-        bash "$repo/bootstrap.sh" "$flag" --locale "$locale" --keyboard "$keyboard" --apply
-        if [[ "$mode" == --all ]]; then
+        # On NixOS that means updating all flake inputs before switching.
+        AETHER_NIXOS_UPGRADE=1 bash "$repo/bootstrap.sh" "$flag" --locale "$locale" --keyboard "$keyboard" --apply
+        if [[ "$mode" == --all && "$AETHER_OS" == nixos ]]; then
+            echo 'Applications are part of the NixOS system configuration; already applied.'
+        elif [[ "$mode" == --all ]]; then
             echo '=== AETHER: APPLICATIONS ==='
             apps_rc=0
             bash "$repo/apps.sh" --apply --refresh-aur || apps_rc=$?
@@ -77,6 +87,7 @@ case "$mode" in
         ;;
     --apps)
         sync_repo
+        if [[ "$AETHER_OS" == nixos ]]; then exec bash "$repo/scripts/nixos.sh" switch; fi
         exec bash "$repo/apps.sh" --apply --refresh-aur
         ;;
 esac

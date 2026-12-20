@@ -20,6 +20,18 @@ DATA = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
 REPO = Path(__file__).resolve().parents[1]
 
 
+def is_nixos():
+    release = Path(os.environ.get("AETHER_OS_RELEASE", "/etc/os-release"))
+    try:
+        lines = release.read_text().splitlines()
+    except OSError:
+        return False
+    for line in lines:
+        if line.startswith("ID="):
+            return line[3:].strip().strip("\"'") == "nixos"
+    return False
+
+
 def atomic_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd, temp = tempfile.mkstemp(dir=path.parent)
@@ -150,7 +162,8 @@ def root_backup(folder, profile):
     subprocess.run(["sudo", "-v"], check=True)
     root = folder / "system-files"
     root.mkdir(mode=0o700)
-    files = SYSTEM_FILES + (POWER_FILES if profile == "bare-metal" else [])
+    # NixOS owns these files declaratively; there is nothing to journal or restore.
+    files = [] if is_nixos() else SYSTEM_FILES + (POWER_FILES if profile == "bare-metal" else [])
     records = []
     for i, path in enumerate(files):
         present = subprocess.check_output(
@@ -179,6 +192,13 @@ def git_revision():
 
 
 def package_inventory():
+    if is_nixos():
+        system = os.path.realpath("/run/current-system")
+        try:
+            packages = subprocess.check_output(["nix-store", "--query", "--references", "/run/current-system/sw"], text=True).splitlines()
+        except (OSError, subprocess.CalledProcessError):
+            packages = []
+        return [system, *sorted(packages)]
     return subprocess.check_output(["pacman", "-Q"], text=True).splitlines()
 
 

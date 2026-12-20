@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/repo" "$tmp/bin" "$tmp/home/.local/state/aether"
 cp update.sh "$tmp/repo/"
 mkdir -p "$tmp/repo/scripts"
-cp scripts/lock.sh "$tmp/repo/scripts/"
+cp scripts/lock.sh scripts/platform.sh "$tmp/repo/scripts/"
 export HOME="$tmp/home" PATH="$tmp/bin:$PATH" AETHER_TEST_LOG="$tmp/actions"
 cat > "$tmp/bin/git" <<'STUB'
 #!/usr/bin/env bash
@@ -81,4 +81,23 @@ check '' 1
 printf 'profile=vm\nlocale=en_GB.UTF-8\nkeyboard=hu\n' > "$profile"
 AETHER_TEST_DIRTY=' M README.md' check '' 1
 AETHER_TEST_BRANCH=feature check '' 1
+# NixOS: the system layer replaces pacman and apps.sh; the repository sync and bootstrap are unchanged.
+printf 'ID=nixos\n' > "$tmp/os-release-nixos"
+cat > "$tmp/repo/scripts/nixos.sh" <<'STUB'
+#!/usr/bin/env bash
+printf 'nixos %s\n' "$*" >> "$AETHER_TEST_LOG"
+exit "${AETHER_TEST_NIXOS_RC:-0}"
+STUB
+export AETHER_OS_RELEASE="$tmp/os-release-nixos"
+printf 'profile=vm\nlocale=en_GB.UTF-8\nkeyboard=hu\n' > "$profile"
+check "$sync"$'\n'"$desktop" 0
+check "$sync"$'\n'"$desktop" 0 --all
+check "$sync"$'\n'"$desktop" 0 --desktop
+check "$sync"$'\n''nixos switch' 0 --apps
+check 'nixos upgrade' 0 --system
+check '' 2 --all --system
+export AETHER_TEST_BOOTSTRAP_RC=8
+check "$sync"$'\n'"$desktop" 8
+unset AETHER_TEST_BOOTSTRAP_RC
+unset AETHER_OS_RELEASE
 echo '=== UPDATER TESTS PASSED (mocked) ==='

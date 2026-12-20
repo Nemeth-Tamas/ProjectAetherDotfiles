@@ -11,6 +11,9 @@ cp "$tmp" "$config_home/aether/wallpaper-custom.png"
 mv -f "$tmp" "$config_home/aether/wallpaper.png"
 if [[ -f /usr/share/sddm/themes/aether/Main.qml ]]; then
     sudo install -m 644 "$config_home/aether/wallpaper.png" /usr/share/sddm/themes/aether/background.png
+elif [[ -d /var/lib/aether/greeter ]]; then
+    # NixOS: the theme lives in the store and links to this writable background.
+    sudo install -m 644 "$config_home/aether/wallpaper.png" /var/lib/aether/greeter/background.png
 fi
 if [[ -f "$HOME/.local/bin/aether-kde-appearance" ]]; then
     mkdir -p "$HOME/.local/state/aether"

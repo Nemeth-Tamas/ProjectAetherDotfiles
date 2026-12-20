@@ -12,6 +12,7 @@ Aether Control
   charge status | adaptive | desk | travel
   lab status
   nix setup --apply | nix init | nix develop [args...] | nix status
+  nixos status | nixos switch | nixos upgrade     NixOS only: system layer (scripts/nixos.sh)
 HELP
 }
 (( EUID != 0 )) || { echo 'Run as your normal desktop user.' >&2; exit 1; }
@@ -68,6 +69,9 @@ case "${1:---help}" in
     nix)
         shift
         exec bash "$repo/scripts/nix-project.sh" "$@" ;;
+    nixos)
+        [[ $# == 2 ]] || exit 2
+        case "$2" in status|switch|upgrade) exec bash "$repo/scripts/nixos.sh" "$2" ;; *) usage; exit 2 ;; esac ;;
     --help|-h) usage ;;
     *) usage; exit 2 ;;
 esac

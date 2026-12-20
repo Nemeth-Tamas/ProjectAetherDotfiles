@@ -4,11 +4,14 @@
 
 Project Aether separates the desktop, engineering applications, and ongoing updates into independent entrypoints. The primary target is a bare-metal Hyprland laptop. A KDE Plasma VM profile is included but has not yet been comprehensively tested.
 
+The same frontend also runs on NixOS (bare-metal Hyprland and KDE Plasma VM); see **[Project Aether on NixOS](docs/nixos.md)**. The commands below are the Arch Linux path; on NixOS the same `bootstrap.sh`, `update.sh` and `aetherctl` entrypoints delegate the system layer to a NixOS module.
+
 ## Documentation
 
 - **[Full keyboard shortcuts and Waybar controls](docs/keyboard-shortcuts.md)**
 - [Btrfs snapshots and recovery](docs/recovery.md)
 - [Router lab preparation and physical acceptance](docs/router-lab.md)
+- [NixOS backend](docs/nixos.md)
 - [Hyprland configuration (Lua)](config/hypr/hyprland.lua)
 - [Package manifests](packages/)
 - [GitHub Actions](https://github.com/Nemeth-Tamas/ProjectAetherDotfiles/actions)
@@ -454,7 +457,9 @@ config/               Desktop themes, shell, keybindings and session settings
 scripts/              Install engine, greeter, wallpaper and system provisioning
 system/               Power policy, systemd services/timers and snapshot hook
 tests/                CLI regression tests
-docs/                 Keyboard shortcuts and recovery guide
+docs/                 Keyboard shortcuts, recovery and NixOS guides
+flake.nix, nix/       NixOS module, package map and test hosts
+templates/            Machine-local NixOS host flake template
 .github/workflows/    CI
 ```
 

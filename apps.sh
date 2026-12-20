@@ -24,8 +24,12 @@ printf '  %s\n' "${packages[@]}"
 if (( aur )); then printf 'AUR packages (review required):\n'; printf '  %s\n' "${aur_packages[@]}"; fi
 (( apply )) || { echo 'Plan only. No changes made.'; exit 0; }
 (( EUID != 0 )) || { echo 'Run as your desktop user, not root.' >&2; exit 1; }
-source /etc/os-release
-[[ "$ID" == arch ]] || { echo 'Arch Linux required.' >&2; exit 1; }
+source "$repo/scripts/platform.sh"
+aether_require_supported_os
+if [[ "$AETHER_OS" == nixos ]]; then
+    echo 'On NixOS the applications belong to the system configuration (aether.apps); applying it.'
+    exec bash "$repo/scripts/nixos.sh" switch
+fi
 source "$repo/scripts/lock.sh"
 aether_lock
 state="$HOME/.local/state/aether"
