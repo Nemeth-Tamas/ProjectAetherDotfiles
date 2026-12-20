@@ -36,6 +36,13 @@ lib.mkIf cfg.enable (lib.mkMerge [
   (lib.mkIf isVm {
     services.desktopManager.plasma6.enable = true;
     services.displayManager.defaultSession = lib.mkDefault "plasma";
+    # The KDE scripts call Arch's `qdbus6`; nixpkgs ships it as `qdbus`.
+    environment.systemPackages = [
+      (pkgs.runCommand "aether-qdbus6-compat" { } ''
+        mkdir -p $out/bin
+        ln -s ${pkgs.kdePackages.qttools}/bin/qdbus $out/bin/qdbus6
+      '')
+    ];
     # apply-kde-appearance.sh refreshes icons through the Arch libexec path.
     systemd.tmpfiles.rules = [
       "d /usr/lib 0755 root root -"
