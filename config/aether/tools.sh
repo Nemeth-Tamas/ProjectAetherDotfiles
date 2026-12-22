@@ -16,6 +16,95 @@ choose_path() {
     local -a choices=("$@")
     selected="${choices[idx]}"
 }
+# Place the popup next to the mouse pointer, kept inside the usable area of that monitor.
+# Outside Hyprland (or on any query failure) rofi keeps the centred theme position.
+popup_position() {
+    local cursor monitors out name x y
+    cursor=$(hyprctl cursorpos -j 2>/dev/null) && monitors=$(hyprctl monitors -j 2>/dev/null) || return 0
+    out=$(jq -rn --argjson c "$cursor" --argjson m "$monitors" --argjson w 480 --argjson h 500 '
+        def clamp($max): if . > $max then $max else . end | if . < 0 then 0 else . end | floor;
+        [ $m[]
+          | (if (.transform % 2) == 1 then [.height, .width] else [.width, .height] end) as $s
+          | . + {lw: ($s[0] / .scale), lh: ($s[1] / .scale)}
+          | select($c.x >= .x and $c.x < .x + .lw and $c.y >= .y and $c.y < .y + .lh) ][0]
+        | select(. != null) | . as $o
+        | (($c.x - $o.x - $o.reserved[0]) | clamp($o.lw - $o.reserved[0] - $o.reserved[2] - $w)) as $px
+        | (($c.y - $o.y - $o.reserved[1]) | clamp($o.lh - $o.reserved[1] - $o.reserved[3] - $h)) as $py
+        | "\($o.name) \($px) \($py)"
+    ' 2>/dev/null) || return 0
+    [[ -n "$out" ]] || return 0
+    read -r name x y <<<"$out"
+    position=(-monitor "$name" -theme-str "window { location: northwest; anchor: northwest; x-offset: ${x}px; y-offset: ${y}px; }")
+}
+# Terminals paste with Ctrl+Shift+V, everything else with Ctrl+V.
+paste_into() {
+    command -v wtype >/dev/null || return 0
+    sleep 0.15  # let the popup close and focus return to the previous window
+    case "${1,,}" in
+        kitty|foot|alacritty|org.wezfurlong.wezterm|com.mitchellh.ghostty)
+            wtype -M ctrl -M shift -k v -m shift -m ctrl ;;
+        *) wtype -M ctrl -k v -m ctrl ;;
+    esac
+}
+clipboard_popup() {
+    local theme="$config/rofi/clipboard.rasi" target line id preview idx status row=0 images
+    local -a position=() lines
+    # A second Super+V closes the popup.
+    pkill -f -- "rofi.* -theme $theme" && return 0
+    # Remember the focused window before the popup takes the keyboard.
+    target=$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty' 2>/dev/null) || target=
+    popup_position
+    # Thumbnails live only while the popup is open, in the private runtime directory.
+    thumbs=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/aether-clipboard.XXXXXXXX")
+    trap 'rm -rf -- "${thumbs:-}"' EXIT  # thumbs is global so the trap can still see it
+    while true; do
+        mapfile -t lines < <(cliphist list)
+        (( ${#lines[@]} > 0 )) || { notify "Clipboard history is empty."; return 0; }
+        (( row < ${#lines[@]} )) || row=$(( ${#lines[@]} - 1 ))
+        images=0
+        status=0
+        idx=$(
+            for line in "${lines[@]}"; do
+                id=${line%%$'\t'*}
+                preview=${line#*$'\t'}
+                if [[ "$preview" =~ ^\[\[\ binary\ data\ (.+)\ (png|jpg|jpeg|bmp|gif)\ ([0-9]+x[0-9]+)\ \]\]$ ]]; then
+                    local size=${BASH_REMATCH[1]} ext=${BASH_REMATCH[2]} dims=${BASH_REMATCH[3]} icon=image-x-generic
+                    # Decode only the newest images so the popup stays instant.
+                    if (( images++ < 25 )); then
+                        [[ -s "$thumbs/$id.$ext" ]] || printf '%s\n' "$line" | cliphist decode > "$thumbs/$id.$ext"
+                        icon="$thumbs/$id.$ext"
+                    fi
+                    printf 'Image  %s  ·  %s\0icon\x1f%s\n' "$dims" "$size" "$icon"
+                else
+                    printf '%s\0icon\x1f%s\n' "$preview" edit-paste
+                fi
+            done | rofi -dmenu -i -no-custom -show-icons -format i -p "Clipboard" -selected-row "$row" \
+                -theme "$theme" "${position[@]}" \
+                -mesg "Enter paste · Shift+Enter copy · Shift+Del remove · Ctrl+1-9 quick" \
+                -kb-accept-alt "" -kb-delete-entry "" \
+                -kb-custom-1 "Shift+Delete" -kb-custom-2 "Shift+Return" -kb-custom-3 "Control+Shift+Delete" \
+                -kb-custom-4 "" -kb-custom-5 "" -kb-custom-6 "" -kb-custom-7 "" -kb-custom-8 "" -kb-custom-9 "" -kb-custom-10 "" \
+                -kb-select-1 "Control+1" -kb-select-2 "Control+2" -kb-select-3 "Control+3" \
+                -kb-select-4 "Control+4" -kb-select-5 "Control+5" -kb-select-6 "Control+6" \
+                -kb-select-7 "Control+7" -kb-select-8 "Control+8" -kb-select-9 "Control+9" -kb-select-10 ""
+        ) || status=$?
+        # 0: paste, 10: delete entry, 11: copy only, 12: clear all. Anything else closes.
+        case "$status" in 0|10|11|12) ;; *) return 0 ;; esac
+        if (( status == 12 )); then
+            rm -rf -- "$thumbs"
+            exec "$BASH" "${BASH_SOURCE[0]}" clipboard-clear
+        fi
+        [[ "$idx" =~ ^[0-9]+$ ]] && (( idx < ${#lines[@]} )) || return 0
+        if (( status == 10 )); then
+            printf '%s\n' "${lines[idx]}" | cliphist delete
+            row=$idx
+            continue
+        fi
+        printf '%s\n' "${lines[idx]}" | cliphist decode | wl-copy
+        if (( status == 0 )) && [[ -n "$target" ]]; then paste_into "$target"; fi
+        return 0
+    done
+}
 case "${1:-}" in
     file-search)
         # Limit the initial scan to ordinary home files, avoiding expensive generated trees.
@@ -83,13 +172,15 @@ case "${1:-}" in
         mkdir -p "$state"
         chmod 700 "$state"
         # cliphist itself ignores clipboard items marked sensitive by wl-clipboard.
-        exec wl-paste --type text --watch cliphist store
+        # One watcher per type; if either exits, fail so systemd restarts both.
+        wl-paste --type text --watch cliphist store &
+        wl-paste --type image --watch cliphist store &
+        wait -n || true
+        exit 1  # systemd stops the surviving watcher with the rest of the unit
         ;;
     clipboard)
         mkdir -p "$state"; chmod 700 "$state"
-        choice=$(cliphist list | menu -p "Clipboard history") || exit 0
-        [[ -n "$choice" ]] || exit 0
-        printf '%s\n' "$choice" | cliphist decode | wl-copy
+        clipboard_popup
         ;;
     clipboard-clear)
         choice=$(printf '%s\n' Cancel "Clear history" | menu -p "Clear clipboard history?" -selected-row 0) || exit 0

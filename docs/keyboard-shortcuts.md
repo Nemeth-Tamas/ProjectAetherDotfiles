@@ -43,14 +43,28 @@ Search Apps for "Browse Files", "SSH Connections", "Run Command", "Calculator" o
 | Clipboard History | Search and copy a previous text entry |
 | Clear Clipboard History | Confirm clearing the history and current clipboard |
 
-Add your own HTTP(S) links in ~/.config/aether/links.tsv as one label, literal tab, URL per line. Keep local links and secrets out of Git. Clipboard history stores up to 500 ordinary text items locally in `$XDG_STATE_HOME/aether/clipboard/db` (default ~/.local/state/aether/clipboard/db). It is not encrypted. Cliphist skips entries explicitly marked sensitive, but unmarked passwords and tokens may still be saved; never use it as a password manager. Stop the watcher with `systemctl --user stop aether-clipboard.service`; it starts again on next Hyprland login. Clear history is not secure disk erasure.
+Add your own HTTP(S) links in ~/.config/aether/links.tsv as one label, literal tab, URL per line. Keep local links and secrets out of Git. Clipboard history stores up to 500 ordinary text and image items locally in `$XDG_STATE_HOME/aether/clipboard/db` (default ~/.local/state/aether/clipboard/db). It is not encrypted. Cliphist skips entries explicitly marked sensitive, but unmarked passwords and tokens may still be saved; never use it as a password manager. Stop the watcher with `systemctl --user stop aether-clipboard.service`; it starts again on next Hyprland login. Clear history is not secure disk erasure.
+
+## Clipboard history popup
+
+Hyprland only. Super + V opens it next to the mouse pointer; type to search.
+
+| Key | Action |
+| --- | --- |
+| Enter | Paste into the previously focused window (Ctrl+Shift+V in terminals) |
+| Shift + Enter | Copy without pasting |
+| Ctrl + 1..9 | Paste one of the first nine visible rows |
+| Shift + Delete | Remove the selected entry |
+| Ctrl + Shift + Delete | Clear all history (asks first) |
+| Super + V / Esc | Close |
 
 ## Windows and workspaces
 
 | Shortcut | Action |
 | --- | --- |
 | Super + Q | Close focused window |
-| Super + V | Toggle floating state of focused window |
+| Super + V | Open clipboard history popup (see below) |
+| Super + Shift + V | Toggle floating state of focused window |
 | Super + F | Toggle true fullscreen for focused window (hide Waybar; press again to restore) |
 | Super + Tab | Cycle to next window (including Monocle) |
 | Super + Shift + Tab | Cycle to previous window (including Monocle) |
@@ -66,7 +80,7 @@ Add your own HTTP(S) links in ~/.config/aether/links.tsv as one label, literal t
 | Super + 1 through 9 | Focus workspace 1 through 9 |
 | Super + Shift + 1 through 9 | Move focused window to workspace 1 through 9 |
 
-Hold the resize shortcut to repeat it. Tiled resizing and movement depend on the layout and available space; directional focus or movement may cross monitors at an edge. Swap exchanges positions, while move can rearrange the layout. Use Super + V first if you prefer freely moving a floating window.
+Hold the resize shortcut to repeat it. Tiled resizing and movement depend on the layout and available space; directional focus or movement may cross monitors at an edge. Swap exchanges positions, while move can rearrange the layout. Use Super + Shift + V first if you prefer freely moving a floating window.
 
 Workspace bindings use physical number-row keycodes rather than character names, so they are intended to work regardless of the selected Hungarian, US, UK or German layout. Use the number row above the letters, not the numeric keypad.
 

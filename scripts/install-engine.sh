@@ -95,6 +95,7 @@ else
     deploy "$repo/config/rofi/config.rasi" "$config_home/rofi/config.rasi" rofi/config.rasi
 fi
 deploy "$repo/config/rofi/confirm.rasi" "$config_home/rofi/confirm.rasi" rofi/confirm.rasi
+deploy "$repo/config/rofi/clipboard.rasi" "$config_home/rofi/clipboard.rasi" rofi/clipboard.rasi
 deploy "$repo/config/aether/power-menu.sh" "$HOME/.local/bin/aether-power-menu" aether/power-menu.sh
 chmod 755 "$HOME/.local/bin/aether-power-menu"
 for action in shutdown reboot; do
@@ -141,7 +142,7 @@ if [[ "$profile" == bare-metal ]]; then
     systemctl --user daemon-reload || true
     if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
         systemctl --user import-environment WAYLAND_DISPLAY
-        systemctl --user start aether-clipboard.service
+        systemctl --user restart aether-clipboard.service
     fi
     deploy "$repo/config/swayosd/style.css" "$config_home/swayosd/style.css" swayosd/style.css
     deploy "$repo/config/hypr/hypridle.conf" "$config_home/hypr/hypridle.conf" hypr/hypridle.conf

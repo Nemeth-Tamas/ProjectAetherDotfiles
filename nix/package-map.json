@@ -60,6 +60,7 @@
   "waybar": "waybar",
   "quickshell": "quickshell",
   "cliphist": "cliphist",
+  "wtype": "wtype",
   "swaync": "swaynotificationcenter",
   "thunar": "thunar",
   "gvfs": {"skip": "module: services.gvfs"},

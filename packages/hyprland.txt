@@ -5,6 +5,8 @@ hyprpolkitagent
 waybar
 quickshell
 cliphist
+wtype
+jq
 swaync
 thunar
 gvfs

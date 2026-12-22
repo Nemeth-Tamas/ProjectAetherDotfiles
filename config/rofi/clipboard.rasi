@@ -1,0 +1,12 @@
+@import "config.rasi"
+window { width: 480px; border-radius: 16px; padding: 12px; }
+mainbox { children: [ inputbar, listview, message ]; spacing: 8px; }
+inputbar { padding: 10px 14px; }
+entry { placeholder: "Search history..."; }
+listview { lines: 8; spacing: 2px; }
+element { padding: 6px 10px; }
+element-icon { size: 34px; }
+textbox {
+    font: "JetBrainsMono Nerd Font 8";
+    horizontal-align: 0.5;
+}
